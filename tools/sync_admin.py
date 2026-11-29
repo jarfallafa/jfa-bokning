@@ -19,6 +19,8 @@ assert set(D) <= ALLOWED, f"Otillåtna samlingar för publik sida: {set(D) - ALL
 
 # logga inbäddad
 uri = "data:image/png;base64," + base64.b64encode(open(logo, "rb").read()).decode()
+# inbjudningskoder (t.ex. Övningsfabriken ?inbjudan=…) får inte ligga på den publika sidan
+h = re.sub(r'(https://[^"\s]*?)\?inbjudan=[0-9a-f]+', r'\1', h)
 h = h.replace('src="logo.png"', f'src="{uri}"')
 
 # bara de publika flikarna; Möten blir startsida
