@@ -222,7 +222,7 @@ const BG_DAYS=365; /* utdrag räknas som giltigt ett år */
 function bgState(d){if(!d)return{k:'bad',l:'Saknas'};const exp=addD(d,BG_DAYS),t=today();if(exp<t)return{k:'bad',l:'Gick ut '+fmt(exp)};if(exp<addD(t,45))return{k:'soon',l:'Förnya senast '+fmt(exp)};return{k:'ok',l:'Giltigt till '+fmt(exp)}}
 const chip=(cls,l)=>`<span class="chip ${cls}">${esc(l)}</span>`;
 const bgChip=d=>{const s=bgState(d);return chip(s.k==='ok'?'good':s.k==='soon'?'warn':'bad',s.l)};
-function stChip(s){return chip({'Genomfört':'good','Genomförd':'good','Bokad':'good','Godkänd':'good','Klar':'good','Beslutat':'warn','Pågår':'warn','Anmäld':'warn','Inlämnad':'warn','Preliminär':'warn','Delvis':'warn','Föreslaget':'','Planerad':'','Väntar svar':'','Saknas':'bad','Ska bokas':'bad','Avslaget':''}[s]??'',s)}
+function stChip(s){return chip({'Genomfört':'good','Genomförd':'good','Bokad':'good','Godkänd':'good','Klar':'good','Beslutat':'warn','Pågår':'warn','Anmäld':'warn','Inlämnad':'warn','Preliminär':'warn','Delvis':'warn','Föreslaget':'','Planerad':'','Väntar svar':'','Saknas':'bad','Ej anmäld':'bad','Ska bokas':'bad','Avslaget':''}[s]??'',s)}
 const kr=n=>n?Math.round(n).toLocaleString('sv-SE')+' kr':'–';
 const teamsOf=l=>String(l.team||'').split(',').map(x=>x.trim()).filter(Boolean);
 const edBtn=(k,id,l='Ändra')=>canWrite?`<button class="lnk" data-ed="${esc(k)}|${esc(id)}">${esc(l)}</button>`:'';
@@ -234,7 +234,7 @@ const NF={
  leader:{t:'ledare',f:[['name','Namn','text',1],['team','Lag (flera lag: skriv med komma)','text',0,'dlTeams'],['role','Roll','sel',0,ROLES],['edu','Högsta tränarutbildning','sel',0,EDU],['bg','Utdrag ur belastningsregistret – datum då det visades','date'],['note','Anteckning (inget personnummer eller innehåll ur utdraget)','area']]},
  course:{t:'utbildning',f:[['leader','Ledare','text',1,'dlLeaders'],['course','Utbildning','text',1,'dlCourses'],['org','Arrangör','sel',0,['SvFF','StFF','RF-SISU','JFA','Annan']],['status','Status','sel',0,['Planerad','Anmäld','Pågår','Genomförd']],['date','Datum (start eller klar)','date'],['note','Anteckning','area']]},
  dec:{t:'beslut',f:[['title','Beslut','text',1],['date','Mötesdatum','date',1],['area','Område','sel',0,['Styrelse','Sport']],['status','Status','sel',0,['Föreslaget','Beslutat','Pågår','Genomfört','Avslaget']],['owner','Ansvarig för att genomföra','text'],['note','Anteckning','area']]},
- team:{t:'lag',f:[['team','Lag','text',1],['lgl','Lagledare','text'],['lk','Lagkassör','text'],['budget','Lagbudget 2027','sel',0,['Saknas','Inlämnad','Godkänd']],['budgetUrl','Länk till lagbudget (https)','url'],['plan','Säsongsplanering 2027','sel',0,['Saknas','Inlämnad','Godkänd']],['planUrl','Länk till säsongsplanering (https)','url'],['note','Anteckning','area']]},
+ team:{t:'lag',f:[['team','Lag','text',1],['lgl','Lagledare','text'],['lk','Lagkassör','text'],['budget','Lagbudget 2027','sel',0,['Saknas','Inlämnad','Godkänd']],['budgetUrl','Länk till lagbudget (https)','url'],['plan','Säsongsplanering 2027','sel',0,['Saknas','Inlämnad','Godkänd']],['planUrl','Länk till säsongsplanering (https)','url'],['serieSt','Serieanmälan 2027 (Fogis)','sel',0,['Ej anmäld','Anmäld','Klar']],['serie','Serie / nivå 2027','text'],['note','Anteckning','area']]},
  fin:{t:'post',f:[['post','Post','text',1],['kind','Typ','sel',0,['Intäkt','Kostnad']],['budget','Budget 2027 (kr)','number'],['outcome','Utfall hittills (kr)','number'],['note','Anteckning','area']]},
  role:{t:'process',f:[['process','Process','text',1],['area','Område','sel',0,['Styrelse','Sport']],['owner','Ansvarig','text',0,'dlLeaders'],['backup','Ersättare','text',0,'dlLeaders'],['note','Anteckning','area']]}};
 function nfHtml(k,x,isEdit){const D=NF[k];
@@ -258,10 +258,13 @@ function vBeslut(){
 /* ---------- Lag ---------- */
 function allTeams(){const T=TR(),s=new Set([...Object.keys(T.leaders||{}),...(T.rows||[]).map(r=>r.lag).filter(l=>/^[PF]20/.test(l)),...S.teaminfo.map(t=>t.team)]);return[...s].sort((a,b)=>a[0]===b[0]?a.localeCompare(b):b[0].localeCompare(a[0]))}
 function contractsFor(t){const P=(S.contracts&&S.contracts.players)||[];const ex=P.filter(p=>p.t===t);if(ex.length)return{n:ex.length,both:ex.filter(p=>p.a&&p.s).length,label:''};const all=allTeams();const base=P.filter(p=>!all.includes(p.t)&&t.startsWith(p.t));if(!base.length)return null;const nm=base[0].t;return{n:base.length,both:base.filter(p=>p.a&&p.s).length,label:nm+' (alla lag)'}}
+function serieTbl(){const A=allTeams().map(t=>({t,ti:S.teaminfo.find(x=>x.team===t)||{}}));const n=A.filter(x=>x.ti.serieSt==='Anmäld'||x.ti.serieSt==='Klar').length;
+ return`<h3 class="dh">Serieanmälan 2027 via Fogis · ${n} av ${A.length} lag anmälda</h3><div style="overflow-x:auto;margin-bottom:18px"><table><thead><tr><th>Lag</th><th>Status</th><th>Serie / nivå</th><th></th></tr></thead><tbody>${A.map(({t,ti})=>`<tr><td><b>${esc(t)}</b></td><td>${stChip(ti.serieSt||'Ej anmäld')}</td><td>${esc(ti.serie||'–')}</td><td>${edBtn('team',ti.id||t)}</td></tr>`).join('')}</tbody></table></div>`}
 function vLag(){
  const T=TR();
  return`<div class="head"><div><h2>Lagen</h2><p>Ledare, träningstider, avtal, lagbudget och säsongsplanering per lag</p></div></div>
  <div class="note">Ledare kommer från ledarregistret, träningstider från planeraren och avtal från Jotform. Lagbudget och säsongsplanering ska vara inlämnade nov–dec enligt årshjulet.</div>
+ ${serieTbl()}
  <div class="teams">${allTeams().map(t=>{const L=S.leaders.filter(l=>teamsOf(l).includes(t)),ti=S.teaminfo.find(x=>x.team===t)||{},tl=(T.leaders||{})[t]||{},R=(T.rows||[]).filter(r=>r.lag===t),c=contractsFor(t),noBg=L.filter(l=>bgState(l.bg).k==='bad').length;
   return`<article class="team"><h3>${esc(t)} ${tl.status?stChip(tl.status):''}</h3>
   ${tl.behov?`<p style="margin:0;font-size:14px" class="miss">Saknar: ${esc(tl.behov)}</p>`:''}
@@ -269,6 +272,7 @@ function vLag(){
   <dt>Träning</dt><dd>${R.length?`${R.length} pass/vecka${R.some(r=>r.status==='Ska bokas')?` · <span class="miss">${R.filter(r=>r.status==='Ska bokas').length} ska bokas</span>`:''}`:'<span class="miss">Ingen tid</span>'}</dd>
   <dt>Avtal</dt><dd>${c?`${c.both} av ${c.n} klara${c.label?` <span style="color:var(--mute)">· ${esc(c.label)}</span>`:''}`:'<span style="color:var(--mute)">Inga inskick</span>'}</dd>
   <dt>Lagbudget</dt><dd>${extLink(ti.budgetUrl,stChip(ti.budget||'Saknas'),'Öppna lagbudget för '+t)}</dd><dt>Säsongsplan</dt><dd>${extLink(ti.planUrl,stChip(ti.plan||'Saknas'),'Öppna säsongsplanering för '+t)}</dd>
+  <dt>Serie 2027</dt><dd>${stChip(ti.serieSt||'Ej anmäld')}${ti.serie?` <span style="color:var(--mute)">${esc(ti.serie)}</span>`:''}</dd>
   <dt>Lagledare</dt><dd>${esc(ti.lgl||'–')}</dd><dt>Lagkassör</dt><dd>${esc(ti.lk||'–')}</dd></dl>
   ${ti.note?`<small style="color:var(--mute)">${esc(ti.note)}</small>`:''}
   <div style="display:flex;gap:14px;flex-wrap:wrap"><a class="lnk" href="${TIDER_URL}" target="_blank" rel="noopener">Träningstider ↗</a>${edBtn('team',ti.id||t,'Ändra lagets uppgifter')}</div></article>`}).join('')}</div>`}
