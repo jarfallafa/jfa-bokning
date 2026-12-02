@@ -118,7 +118,7 @@ $("send").onclick=async()=>{
  if(miss.length){m.innerHTML=`<div class="err">Fyll i ${miss.join(", ")}.</div>`;return}
  if(nos&&!confirm(`${nos} spelare saknar någon storlek. Skicka ändå?`))return;
  if(!confirm(`Skicka beställningen för ${st.lag}: ${c.n} spelare, ${c.gk} målvaktsställ, totalt ${kr(c.tot)}?`))return;
- const fd=new FormData();const q=JF.q;
+ const fd=new FormData();const q=JF.q;fd.append("formID",JF.form);fd.append("simple_spc",JF.form+"-"+JF.form);fd.append("website","");
  fd.append(q.lag,st.lag);fd.append(q.paket,pkgOf(st.lag));{const nm=st.ll.trim().split(/\s+/);fd.append("q4_q4_fullname2[first]",nm.shift()||"");fd.append("q4_q4_fullname2[last]",nm.join(" ")||"-");}fd.append(q.epost,st.ep.trim());fd.append(q.tel,st.tel.trim());
  fd.append(q.antal,c.n);fd.append(q.mv,c.gk);fd.append(q.tot,c.tot);fd.append(q.best,list);fd.append(q.sz,sz);fd.append(q.ovr,st.ovr||"");
  $("send").disabled=true;
