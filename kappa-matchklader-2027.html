@@ -165,7 +165,7 @@ function upd(){
  h+="<tr><th>Strumpor</th><th colspan=3></th></tr>";SK.forEach(s=>{const a=f.filter(r=>r.k===s).length;if(a)h+=`<tr><td>${s}</td><td colspan=3>${a} par</td></tr>`});
  $("sizes").innerHTML=h;store();
 }
-function setLag(l){st.lag=l;st.kH=true;st.kA=false;st.tre="Nej";st.t3s="";st.t3k="";const s=load(l);if(s){if(s.borta==="Vitt"&&!s.tre){s.tre="Ja";s.t3s=s.vshorts||"";s.t3k="Vita"}st=Object.assign(st,s,{lag:l})}else st.rows=Array.from({length:cnt(l)},()=>({}));["ll","ep","tel","ovr"].forEach(k=>$(k).value=st[k]||"");$("msg").innerHTML="";render()}
+function setLag(l){st.lag=l;st.kH=true;st.kA=false;st.tre="Nej";st.t3s="";st.t3k="";const s=load(l);if(s){if(s.borta==="Vitt"&&!s.tre){s.tre="Ja";s.t3s=s.vshorts||"";s.t3k="Vita"}st=Object.assign(st,s,{lag:l})}else st.rows=[];while(st.rows.length<Math.max(20,cnt(l)))st.rows.push({});["ll","ep","tel","ovr"].forEach(k=>$(k).value=st[k]||"");$("msg").innerHTML="";render()}
 $("lag").onchange=e=>setLag(e.target.value);
 $("kN").onchange=e=>{st.nm=e.target.checked;store();render()};$("kS").onchange=e=>{st.sk=e.target.checked;store();render()};$("kH").onchange=e=>{st.kH=e.target.checked;store();render()};$("kA").onchange=e=>{st.kA=e.target.checked;store();render()};$("kT").onchange=e=>{st.tre=e.target.checked?"Ja":"Nej";store();render()};
 document.querySelectorAll("input[name=t3s]").forEach(x=>x.onchange=()=>{st.t3s=x.value;store();render()});document.querySelectorAll("input[name=t3k]").forEach(x=>x.onchange=()=>{st.t3k=x.value;store();render()});
