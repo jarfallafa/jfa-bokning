@@ -110,7 +110,7 @@ const KIT={Barn:{H:[["favero_svart","Favero","Svart matchtröja – hemmaställ"
 Pojkar:{H:[["mianto_svart","Mianto","Svart matchtröja – hemmaställ",495,1],["miondo_svart","Miondo","Svarta shorts – hemmaställ",395,0]],A:[],Ht:"svart Mianto-matchtröja och svarta Miondo-shorts",At:"vit Mianto-matchtröja med vita eller svarta Miondo-shorts · leveranstid ca 3 månader"}};KIT.Flickor={H:KIT.Pojkar.H,A:[],Ht:"svart Mianto-matchtröja och svarta Miondo-shorts",At:"vit Mianto-matchtröja med svarta Miondo-shorts · leveranstid ca 3 månader"};
 const SOCK=["penao_svart","Penao","Svarta strumpor – hemma och borta",129,0];
 const GKC=["Neonorange","Neongult","Röd","Blå"],GKK=["neono","neong","rö","bl"];const gkHas=(r,j)=>(r.g||"").toLowerCase().includes(GKK[j]);const gkN=r=>GKK.filter((_,j)=>gkHas(r,j)).length;const gkSum=r=>{const a=GKC.filter((_,j)=>gkHas(r,j));return a.length?a.join(", "):"– välj –"};
-const PN={Barn:"Pojkakademin Yngre (P2015–P2019)",Pojkar:"Pojkakademin (P2011–P2014)",Flickor:"Flickakademin (F2012–F2014)"};
+const PN={Barn:"Pojkakademin U8–U12 (P2015–P2019)",Pojkar:"Pojkakademin (P2011–P2014)",Flickor:"Flickakademin (F2012–F2014)"};
 const kH=()=>st.kH!==false, kA=()=>st.kA===true, kS=()=>st.sk!==false;
 const t3s=()=>pkgOf(st.lag)==="Flickor"?"Svarta":(st.t3s||"");
 const isT=()=>!!pkgOf(st.lag)&&st.tre==="Ja";
