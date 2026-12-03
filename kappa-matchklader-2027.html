@@ -55,6 +55,7 @@ button.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}button:dis
 <p class="note">Antal spelare per storlek. Kappa levererar 2 tröjor per spelare och shorts enligt paketet (Barn 1 par, Pojkar och Flickor 2 par).</p>
 <label class="note" for="ovr" style="display:block;margin-top:10px">Övrigt till JFA (valfritt)</label>
 <textarea id="ovr" rows="2" style="width:100%"></textarea>
+<div class="callout"><b>Leveranstid:</b> 2–3 veckor från att JFA har lagt beställningen hos Kappa. Vi skickar ett mejl till beställaren när kläderna är klara att hämtas.</div>
 <button class="b" id="send">Skicka beställningen till JFA</button>
 <button class="b ghost" onclick="window.print()">Skriv ut / spara som PDF</button>
 <div id="msg"></div>
@@ -132,7 +133,7 @@ $("send").onclick=async()=>{
  fd.append(q.antal,c.n);fd.append(q.mv,c.gk);fd.append(q.tot,c.tot);fd.append(q.best,list);fd.append(q.sz,sz);fd.append(q.ovr,st.ovr||"");
  $("send").disabled=true;
  try{await fetch("https://submit.jotform.com/submit/"+JF.form+"/",{method:"POST",mode:"no-cors",body:fd});
-  m.innerHTML=`<div class="ok"><b>Tack!</b> Beställningen för ${esc(st.lag)} är skickad till JFA (${c.n} spelare, ${kr(c.tot)}). Behöver något ändras – skicka in igen, så gäller den senaste.</div>`;
+  m.innerHTML=`<div class="ok"><b>Tack!</b> Beställningen för ${esc(st.lag)} är skickad till JFA (${c.n} spelare, ${kr(c.tot)}). Leveranstiden är 2–3 veckor och vi mejlar dig när kläderna är klara. Behöver något ändras – skicka in igen, så gäller den senaste.</div>`;
  }catch(e){m.innerHTML=`<div class="err">Det gick inte att skicka. Kontrollera internet och försök igen, eller skriv ut som PDF och mejla till info@jarfallafa.se.</div>`}
  $("send").disabled=false;
 };
