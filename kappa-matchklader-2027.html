@@ -86,7 +86,7 @@ let st={lag:"",ll:"",ep:"",tel:"",ovr:"",rows:[]};
 const KEY="jfa-kappa-2027-";
 function store(){try{if(st.lag)localStorage.setItem(KEY+st.lag,JSON.stringify(st))}catch(e){}}
 function load(l){try{const v=localStorage.getItem(KEY+l);if(v)return JSON.parse(v)}catch(e){}return null}
-LAG.forEach(([n])=>{const o=document.createElement("option");o.value=n;o.textContent=n;$("lag").appendChild(o)});
+[["Flickakademin",x=>x[1]==="Flickor"],["Pojkakademin",x=>x[1]!=="Flickor"]].forEach(([g,f])=>{const og=document.createElement("optgroup");og.label=g;LAG.filter(f).forEach(([n])=>{const o=document.createElement("option");o.value=n;o.textContent=n;og.appendChild(o)});$("lag").appendChild(og)});
 const pkgOf=l=>(LAG.find(x=>x[0]===l)||[])[1];
 const cnt=l=>(LAG.find(x=>x[0]===l)||[])[2]||10;
 function sel(opts,v,k,i){return `<select data-k="${k}" data-i="${i}">${opts.map(o=>`<option${o===v?" selected":""} value="${esc(o)}">${o===""?"–":esc(o)}</option>`).join("")}</select>`}
