@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JFA Kanslibokning</title>
+<meta name="description" content="Boka JFA:s kansli för styrelsemöten, föräldramöten och teori.">
+<style>
+:root{--g:#0B3D0B;--gold:#B9983A;--ink:#142c26}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:linear-gradient(150deg,#052018 0%,#0B3D0B 55%,#123f2c 100%);display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:40px 16px 56px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--gold)}
+.brand img{width:56px;height:auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(44px,9vw,76px);line-height:1;margin:36px 0 16px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--gold);display:block}
+.lead{font-size:18px;max-width:560px;opacity:.92;margin:0 0 28px}
+.btns{display:flex;flex-direction:column;gap:12px;max-width:380px}
+a.cta,a.ghost{display:block;padding:16px 20px;border-radius:10px;font-weight:700;text-decoration:none;font-size:16px}
+a.cta{background:var(--gold);color:var(--ink)}
+a.ghost{border:1.5px solid var(--gold);color:#fff}
+a.cta:hover,a.ghost:hover{filter:brightness(1.08)}
+a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:40px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:16px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:800;margin-bottom:8px}
+.steps b{display:block}
+.steps span{font-size:14px;opacity:.85}
+.note{margin-top:28px;font-size:14px;opacity:.8;border-left:3px solid var(--gold);padding-left:12px}
+footer{text-align:center;font-size:13px;opacity:.7;padding:18px 16px}
+footer a{color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="jfa-logo.png" alt="Järfälla Football Academy">JFA / KANSLIET</div>
+  <h1>Boka vårt <em>kansli.</em></h1>
+  <p class="lead">En mötesplats för hela föreningen. Samla laget för teori, föräldramöten och planering – skicka en förfrågan så svarar styrelsen.</p>
+  <div class="btns">
+    <a class="cta" href="https://claude.ai/artifact/CpkM3JhwwHZcFaUSX25Xb5#kalender" target="_blank" rel="noopener">Se lediga tider och boka ↗</a>
+    <a class="ghost" href="https://claude.ai/artifact/CpkM3JhwwHZcFaUSX25Xb5#mina" target="_blank" rel="noopener">Mina bokningar ↗</a>
+  </div>
+  <ol class="steps">
+    <li><b>Välj lokal och tid</b><span>Kansliet kan bokas 07–23, i pass om 15 minuter.</span></li>
+    <li><b>Skicka förfrågan</b><span>Ange ändamål, lag och ditt namn. Upprepa varje vecka om ni vill.</span></li>
+    <li><b>Styrelsen godkänner</b><span>Du ser svaret under Mina bokningar och kan spara tiden i kalendern.</span></li>
+  </ol>
+  <p class="note">Bokningen görs på claude.ai och kräver att du är inloggad. Tiden är bokad först när styrelsen har godkänt den.</p>
+</main>
+<footer>Järfälla Football Academy · <a href="admin.html">JFA Admin</a> · <a href="traningstider.html">Träningstider</a> · <a href="arshjul.html">Årshjul</a></footer>
+</body>
+</html>
