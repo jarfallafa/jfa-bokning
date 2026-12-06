@@ -166,7 +166,7 @@ function render(){
 }
 function upd(){
  const c=calc();
- $("tiles").innerHTML=`<div class="t"><small>Spelare ifyllda</small><b>${c.n}</b></div><div class="t"><small>Spelarpaket</small><b>${!anyK()?"Välj ställ":!t3ok()?"Gör dina val":kr(c.n*c.pris)}</b>${(isT()||wA())?`<small>varav ${wName()} ${kr(c.n*pris3())}</small>`:""}</div><div class="t"><small>Målvaktsställ</small><b>${c.gk} st · ${kr(c.gk*mvPris())}</b></div><div class="t hl"><small>Totalt för laget</small><b>${kr(c.tot)}</b><small>varav tryck ${kr(c.tryck)}</small></div>`;
+ $("tiles").innerHTML=`<div class="t"><small>Spelare ifyllda</small><b>${c.n}</b></div><div class="t"><small>Spelarpaket</small><b>${!anyK()?"Välj ställ":!t3ok()?"Gör dina val":kr(c.n*c.pris)}</b>${(isT()||wA())?`<small>varav ${wName()} ${kr(c.n*pris3())}</small>`:""}</div><div class="t"><small>Målvaktsställ</small><b>${c.gk} st · ${kr(c.gk*mvPris())}</b></div><div class="t"><small>Tröjor (räknas automatiskt)</small><b>${c.sh} st</b><small>${c.n} spelare × ${shOf(ITEMS())} ställ${c.gk?` + ${c.gk} målvakt`:""}</small></div><div class="t hl"><small>Totalt för laget</small><b>${kr(c.tot)}</b><small>varav tryck ${kr(c.tryck)}</small></div>`;
  const f=filled();const row=(lbl,k,list)=>list.map(s=>[s,f.filter(r=>r[k]===s).length]);
  let h="<tr><th>Storlek</th><th>Tröja</th><th>Shorts</th><th>Målvakt</th></tr>";
  SZ.forEach(s=>{const a=f.filter(r=>r.t===s).length,b=f.filter(r=>r.s===s).length,g=f.filter(r=>r.g&&r.gs===s).length;if(a||b||g)h+=`<tr><td>${s}</td><td>${a||""}</td><td>${b||""}</td><td>${g||""}</td></tr>`});
