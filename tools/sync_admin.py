@@ -22,12 +22,14 @@ uri = "data:image/png;base64," + base64.b64encode(open(logo, "rb").read()).decod
 # inbjudningskoder (t.ex. Övningsfabriken ?inbjudan=…) får inte ligga på den publika sidan
 h = re.sub(r'(https://[^"\s]*?)\?inbjudan=[0-9a-f]+', r'\1', h)
 h = h.replace('src="logo.png"', f'src="{uri}"')
+# publika länkar i stället för claude.ai-originalet där en visningsversion finns
+h = h.replace('href="https://claude.ai/artifact/8kfGYFwAEwESSXTn6aF6Dj"', 'href="https://jarfallafa.github.io/jfa-bokning/arshjul.html"')
 
 # bara de publika flikarna; Möten blir startsida
 nav = re.search(r'<nav class="nav" id="nav">.*?</nav>', h, re.S)
 assert nav, "hittar inte menyn"
 nv = nav.group(0)
-for tab in ["oversikt", "uppgifter", "lag", "ledare", "ekonomi", "avtal"]:
+for tab in ["oversikt", "uppgifter", "lag", "ledare", "ekonomi", "avtal", "kompassen"]:
     nv, n = re.subn(r'<a href="#%s">[^<]*</a>' % tab, "", nv)
     assert n == 1, f"hittar inte fliken {tab}"
 h = h[:nav.start()] + nv + h[nav.end():]
