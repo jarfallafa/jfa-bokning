@@ -22,6 +22,9 @@ uri = "data:image/png;base64," + base64.b64encode(open(logo, "rb").read()).decod
 # inbjudningskoder (t.ex. Övningsfabriken ?inbjudan=…) får inte ligga på den publika sidan
 h = re.sub(r'(https://[^"\s]*?)\?inbjudan=[0-9a-f]+', r'\1', h)
 h = h.replace('src="logo.png"', f'src="{uri}"')
+badge = pathlib.Path(logo).with_name('jfa-badge.png')
+if badge.exists():
+    h = h.replace('src="jfa-badge.png"', 'src="data:image/png;base64,' + base64.b64encode(badge.read_bytes()).decode() + '"')
 # publika länkar i stället för claude.ai-originalet där en visningsversion finns
 h = h.replace('href="https://claude.ai/artifact/8kfGYFwAEwESSXTn6aF6Dj"', 'href="https://jarfallafa.github.io/jfa-bokning/arshjul.html"')
 
