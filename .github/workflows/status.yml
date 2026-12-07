@@ -1,0 +1,31 @@
+name: JFA driftstatus
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: status
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - name: Hämta statusdata
+        run: |
+          git clone --depth 1 --branch status-data "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" data || (mkdir data && cd data && git init -q && git checkout -q -b status-data && git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}")
+      - name: Kolla tjänsterna
+        run: python3 main/tools/status_check.py main/status/services.json data/status
+      - name: Spara
+        run: |
+          cp main/status/services.json data/status/services.json
+          cd data
+          git config user.name "JFA status"
+          git config user.email "status@jarfallafa.se"
+          git add status
+          git commit -q -m "status $(date -u +%FT%TZ)" || exit 0
+          git push -q origin status-data
