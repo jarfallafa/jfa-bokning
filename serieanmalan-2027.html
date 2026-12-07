@@ -67,5 +67,8 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
   <div class="form"><iframe src="https://form.jotform.com/263372250270046" title="Serieanmälan 2027 – Järfälla Football Academy" loading="lazy"></iframe></div>
 </main>
 <footer>Järfälla Football Academy · Frågor: <a href="mailto:info@jarfallafa.se">info@jarfallafa.se</a></footer>
+<script>
+document.querySelectorAll('a.cta').forEach(function(a){a.addEventListener('click',function(){try{posthog.capture('serieanmalan_formular_oppnat',{malsida:'jotform'})}catch(e){}})});
+</script>
 </body>
 </html>
