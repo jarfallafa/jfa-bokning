@@ -7,6 +7,8 @@ import re, sys, datetime, pathlib
 src, version = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "")
 h = open(src, encoding="utf-8").read()
 assert '<script id="state"' in h, "Fel fil – hittar inte träningstidsdata"
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); from scrub_personal import scrub_state
+h = scrub_state(h)  # publikt repo: inga telefonnummer, mejl eller personnummer
 now = datetime.datetime.now()
 stamp = f"{now.day}/{now.month} {now.year} kl. {now:%H:%M}"
 banner = ('<div style="background:#fbf3dc;color:#5a4a12;padding:8px 14px;font:600 13px Inter,Arial,sans-serif;'
