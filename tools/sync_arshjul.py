@@ -29,5 +29,6 @@ h = h.replace("</head>", meta + shim + "</head>", 1)
 m = re.search(r"<body[^>]*>", h)
 h = h[:m.end()] + banner + h[m.end():]
 out = pathlib.Path(__file__).resolve().parent.parent / "arshjul.html"
-out.write_text(h, encoding="utf-8")
+import sys as _s, pathlib as _p; _s.path.insert(0, str(_p.Path(__file__).parent)); from posthog_snippet import inject
+out.write_text(inject(h), encoding="utf-8")
 print("skrev", out, "med", len(ev), "aktiviteter från version", version)
