@@ -11,6 +11,9 @@ assert "JFA Årshjul" in h and "claude.use('db')" in h, "Fel fil – hittar inte
 ev = json.load(open(events, encoding="utf-8"))
 uri = "data:image/png;base64," + base64.b64encode(open(logo, "rb").read()).decode()
 h = h.replace('src="logo.png"', f'src="{uri}"').replace('href="logo.png"', f'href="{uri}"')
+badge = pathlib.Path(logo).with_name('jfa-badge.png')
+if badge.exists():
+    h = h.replace('src="jfa-badge.png"', 'src="data:image/png;base64,' + base64.b64encode(badge.read_bytes()).decode() + '"')
 now = datetime.datetime.now()
 stamp = f"{now.day}/{now.month} {now.year} kl. {now:%H:%M}"
 data = json.dumps(ev, ensure_ascii=False).replace("<", "\\u003c")
