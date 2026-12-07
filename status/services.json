@@ -1,7 +1,7 @@
 {
   "groups": [
     {"name": "Webbplats", "services": [
-      {"id": "web", "name": "jarfallafa.se", "url": "https://jarfallafa.se/", "info": "Föreningens webbplats"}
+      {"id": "web", "name": "www.jarfallafa.se", "url": "https://www.jarfallafa.se/", "info": "Föreningens webbplats"}
     ]},
     {"name": "JFA-sidor (GitHub)", "services": [
       {"id": "admin", "name": "JFA Admin (publik)", "url": "https://jarfallafa.github.io/jfa-bokning/admin.html", "info": "Möten, beslut, ansvar och dokument"},
