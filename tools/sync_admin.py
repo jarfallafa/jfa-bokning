@@ -32,7 +32,7 @@ h = h.replace('href="https://claude.ai/artifact/8kfGYFwAEwESSXTn6aF6Dj"', 'href=
 nav = re.search(r'<nav class="nav" id="nav">.*?</nav>', h, re.S)
 assert nav, "hittar inte menyn"
 nv = nav.group(0)
-for tab in ["oversikt", "uppgifter", "lag", "ledare", "ekonomi", "avtal", "kompassen", "vagar"]:
+for tab in ["oversikt", "uppgifter", "lag", "ledare", "ekonomi", "avtal", "kompassen", "vagar", "spelare"]:
     nv, n = re.subn(r'<a href="#%s">[^<]*</a>' % tab, "", nv)
     assert n == 1, f"hittar inte fliken {tab}"
 h = h[:nav.start()] + nv + h[nav.end():]
