@@ -16,6 +16,12 @@ assert "<title>JFA Admin</title>" in h and "claude.use('db')" in h, "Fel fil –
 D = json.load(open(data_file, encoding="utf-8"))
 ALLOWED = {"meetings", "decisions", "roles", "docs"}
 assert set(D) <= ALLOWED, f"Otillåtna samlingar för publik sida: {set(D) - ALLOWED}"
+# sponsormaterial (affärsvillkor, pitchar) och material som bara får gå till ledare tas aldrig med
+def _privat(e):
+    i, t = str(e.get("id", "")), (str(e.get("title", "")) + " " + str(e.get("note", ""))).lower()
+    return i.startswith(("d-sponsor", "d-miele")) or "endast ledare" in t or "inte föräldrar" in t
+if "docs" in D:
+    D["docs"] = [e for e in D["docs"] if not _privat(e)]
 
 # logga inbäddad
 uri = "data:image/png;base64," + base64.b64encode(open(logo, "rb").read()).decode()
@@ -32,7 +38,7 @@ h = h.replace('href="https://claude.ai/artifact/8kfGYFwAEwESSXTn6aF6Dj"', 'href=
 nav = re.search(r'<nav class="nav" id="nav">.*?</nav>', h, re.S)
 assert nav, "hittar inte menyn"
 nv = nav.group(0)
-for tab in ["oversikt", "uppgifter", "lag", "ledare", "ekonomi", "avtal", "kompassen", "vagar", "spelare"]:
+for tab in ["oversikt", "uppgifter", "lag", "ledare", "ekonomi", "avtal", "kompassen", "vagar", "spelare", "sponsring"]:
     nv, n = re.subn(r'<a href="#%s">[^<]*</a>' % tab, "", nv)
     assert n == 1, f"hittar inte fliken {tab}"
 h = h[:nav.start()] + nv + h[nav.end():]
