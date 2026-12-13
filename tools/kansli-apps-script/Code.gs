@@ -9,6 +9,8 @@
  * Kör som: jag, Åtkomst: Alla.
  */
 const TZ = 'Europe/Stockholm';
+const SSID = '1QAbR32C3pXFqHGBJctZgfbpyxKPAJUewp6e836vatz0'; // kalkylarket JFA Kanslibokning
+const ss_ = () => SpreadsheetApp.openById(SSID);
 const SHEET = 'Bokningar';
 const TEAMS = 'Lag';
 const NOTIFY = 'info@jarfallafa.se';
@@ -27,7 +29,7 @@ const toMin = t => { const [h, m] = String(t).split(':').map(Number); return h *
 const fmtCell = v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v || '');
 const fmtTime = v => v instanceof Date ? Utilities.formatDate(v, TZ, 'HH:mm') : String(v || '');
 
-function sheet_() { return SpreadsheetApp.getActive().getSheetByName(SHEET); }
+function sheet_() { return ss_().getSheetByName(SHEET); }
 
 function rows_() {
   const sh = sheet_();
@@ -55,7 +57,7 @@ function doGet(e) {
 }
 
 function teams_() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(TEAMS);
+  const sh = ss_().getSheetByName(TEAMS);
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
@@ -105,7 +107,7 @@ function doPost(e) {
         team + ' vill boka kansliet.\n\n' +
         'Datum: ' + created.join(', ') + '\nTid: ' + start + '–' + end + '\nÄndamål: ' + (purpose || 'Annat') +
         (title ? '\nRubrik: ' + title : '') + '\nNamn: ' + name + '\nKontakt: ' + contact +
-        '\n\nGe OK genom att ändra Status till "Godkänd" i kalkylarket:\n' + SpreadsheetApp.getActive().getUrl());
+        '\n\nGe OK genom att ändra Status till "Godkänd" i kalkylarket:\n' + ss_().getUrl());
     } catch (x) { /* notisen får inte stoppa bokningen */ }
     return json_({ ok: true, created: created, skipped: skipped });
   } finally {
@@ -115,7 +117,7 @@ function doPost(e) {
 
 /** Körs en gång: skapar bladen, rubriker, statuslista och för in befintliga bokningar. */
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = ss_();
   ss.setSpreadsheetTimeZone(TZ);
   let sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
   const first = ss.getSheets()[0];
