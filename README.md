@@ -7,9 +7,9 @@ Järfälla Football Academy – sidor på GitHub Pages, på adressen https://bok
 - **JFA Årshjul** (styrelse + sport): https://jarfallafa.github.io/jfa-bokning/arshjul.html
   – ändras i originalet på claude.ai: https://claude.ai/artifact/8kfGYFwAEwESSXTn6aF6Dj
 - **Kappa matchkläder 2027 – beställning per lag** (lagledare skickar in, tas emot i Jotform 263353853214052): https://jarfallafa.github.io/jfa-bokning/kappa-matchklader-2027.html
-- **Kanslibokning** (boka kansliet för möten, styrelsen godkänner): https://jarfallafa.github.io/jfa-bokning/kansli.html
-  – själva bokningen sker på claude.ai (JFA-kontot): https://claude.ai/artifact/8mkKAZR5ZHyQN3FEAGB81B
-  – ledare bokar vardagar 15–23 och helger 12–22, minst två dygn i förväg; Mogge på kansliet ger OK
+- **Kanslibokning** (boka kansliet utan inloggning, Mogge ger OK): https://boka.jarfallafa.se/kansli.html
+  – bokningarna ligger i kalkylarket "JFA Kanslibokning" på jarfallafa@gmail.com (Status → Godkänd/Nekad)
+  – backend: tools/kansli-apps-script/Code.gs (Apps Script-webbapp), regler: vardagar 15–23, helger 12–22, minst 48 h i förväg
 - **Lagbudget 2027** (för lagledare och lagkassörer, exempelvärden, sparas i webbläsaren): https://jarfallafa.github.io/jfa-bokning/lagbudget-2027.html
 - Träningstider vinter 2026/27: https://jarfallafa.github.io/jfa-bokning/traningstider.html
 - Bokningsformulär inomhustider: https://jarfallafa.github.io/jfa-bokning/

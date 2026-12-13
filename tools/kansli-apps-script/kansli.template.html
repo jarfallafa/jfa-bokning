@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JFA Kanslibokning</title>
+<meta name="description" content="Boka JFA:s kansli på Mäldgatan 14 för föräldramöten, teori och lagmöten.">
+<link rel="icon" href="jfa-logo.png">
+<style>
+:root{--g:#0B3D0B;--gold:#B9983A;--gold2:#e9c86a;--ink:#142c26;--line:rgba(255,255,255,.22);--soft:#dbe9e1;--free:#a0e6b4}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:linear-gradient(150deg,#052018 0%,#0B3D0B 55%,#123f2c 100%) fixed}
+a{color:#fff}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:28px 16px 56px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--gold2)}
+.brand img{width:52px;height:auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(40px,7vw,68px);line-height:1;margin:24px 0 12px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--gold2)}
+.lead{font-size:17px;max-width:640px;color:var(--soft);margin:0 0 22px}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;padding:0;list-style:none}
+.rules li{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--soft)}
+.rules b{color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:22px;align-items:start}
+.card{background:rgba(5,32,24,.35);border:1px solid rgba(255,255,255,.28);border-radius:16px}
+.cal-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px}
+.cal-head h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.3);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:#fff;height:36px;padding:0 12px;font-weight:650;font-size:14px}
+.seg button+button{border-left:1px solid rgba(255,255,255,.3)}
+.seg button[aria-pressed="true"]{background:var(--gold2);color:var(--ink)}
+.nb{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;height:36px;min-width:36px;padding:0 10px}
+.wdays,.days{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr))}
+.wdays{border-block:1px solid var(--line);font-size:13px;font-weight:700;color:var(--soft);text-align:center;padding:8px 0}
+.wn{border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:rgba(233,200,106,.08);color:var(--gold2);font-size:12px;font-weight:700;padding:10px 0}
+.day{display:flex;flex-direction:column;gap:4px;align-items:stretch;min-height:96px;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:transparent;color:#fff;padding:6px;text-align:left}
+.days>:nth-child(8n){border-right:0}
+.day.out{opacity:.25}
+.day.past{opacity:.45}
+.day.sel{background:rgba(233,200,106,.16);box-shadow:inset 0 0 0 2px var(--gold2)}
+.num{font-weight:700;font-size:15px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.day.today .num{background:var(--gold2);color:var(--ink)}
+.bk,.lf{display:block;font-size:11.5px;line-height:1.25;border-radius:5px;padding:3px 4px;overflow-wrap:anywhere}
+.bk{background:rgba(233,200,106,.32)}
+.bk.v{background:transparent;border:1px dashed var(--gold2)}
+.lf{border:1px solid rgba(160,230,180,.5);color:#d6f5df}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
+.col{display:flex;flex-direction:column;gap:6px;padding:8px 6px 14px;border-right:1px solid var(--line);min-height:240px}
+.col:last-child{border-right:0}
+.col.sel{background:rgba(233,200,106,.12)}
+.col.past{opacity:.5}
+.ch{border:0;background:transparent;color:var(--soft);font-size:13px;font-weight:650;text-align:left;padding:2px 2px 6px}
+.ch b{display:block;color:#fff;font-size:18px}
+.ev,.fr{display:block;width:100%;text-align:left;font-size:12.5px;line-height:1.3;padding:6px 7px;border-radius:6px;overflow-wrap:anywhere}
+.ev{background:rgba(233,200,106,.32)}
+.ev.v{background:transparent;border:1px dashed var(--gold2)}
+.ev b,.fr b{display:block;font-variant-numeric:tabular-nums}
+.fr{background:transparent;border:1px solid rgba(160,230,180,.55);color:#d6f5df}
+.fr:hover{background:rgba(160,230,180,.18)}
+.tl{position:relative;border-top:1px solid var(--line)}
+.hr{height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:var(--soft);font-size:13px;padding:4px 12px}
+.tl-ev{position:absolute;inset:0 12px 0 66px}
+.tl-ev .ev,.tl-ev .fr{position:absolute;left:0;right:0;font-size:14px}
+.tl-ev .ev b,.tl-ev .fr b{display:inline;margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:12px 16px;font-size:13px;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.form{padding:20px;position:sticky;top:16px}
+.form h2{margin:0 0 4px;font-size:24px}
+.form p.note{margin:0 0 14px;color:var(--soft);font-size:14px}
+form{display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:14px;font-weight:650}
+input,select,textarea{width:100%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:11px;font-size:16px}
+select option{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.send{background:var(--gold2);color:var(--ink);border:0;border-radius:10px;padding:14px;font-weight:800;font-size:16px}
+.msg{border-radius:8px;padding:10px 12px;font-size:14px}
+.msg.err{background:#f6d5d2;color:#5c1712}
+.msg.ok{background:#d5ecdf;color:#123f2c}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.status{color:var(--soft);font-size:14px;padding:0 16px 12px}
+footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.form{position:static}}
+@media(max-width:650px){
+  main{padding:20px 12px 48px}
+  .wdays,.days{grid-template-columns:24px repeat(7,minmax(0,1fr))}
+  .day{min-height:58px;padding:3px}
+  .day .bk,.day .lf{display:none}
+  .day .cnt{display:block;font-size:10.5px;background:rgba(233,200,106,.35);border-radius:4px;padding:1px 3px}
+  .week{grid-template-columns:1fr}
+  .col{min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+  .two{grid-template-columns:1fr 1fr}
+}
+.day .cnt{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="jfa-logo.png" alt="Järfälla Football Academy">JFA / KANSLIET · MÄLDGATAN 14</div>
+  <h1>Boka vårt <em>kansli.</em></h1>
+  <p class="lead">Välj en ledig tid i kalendern och skicka en förfrågan. Mogge på kansliet ger OK, och då är tiden er. Ingen inloggning behövs.</p>
+  <ul class="rules">
+    <li><b>Vardagar</b> 15–23</li>
+    <li><b>Helger</b> 12–22</li>
+    <li>Minst <b>två dygn</b> i förväg</li>
+    <li>Högst <b>25</b> personer</li>
+  </ul>
+  <div class="grid">
+    <section class="card" aria-label="Kalender">
+      <div class="cal-head">
+        <h2 id="title">Kalender</h2>
+        <div class="ctl">
+          <div class="seg" role="group" aria-label="Kalendervy"><button data-v="dag">Dag</button><button data-v="vecka">Vecka</button><button data-v="manad">Månad</button></div>
+          <button class="nb" id="today">Idag</button><button class="nb" id="prev" aria-label="Föregående">‹</button><button class="nb" id="next" aria-label="Nästa">›</button>
+        </div>
+      </div>
+      <p class="status" id="status" role="status">Hämtar bokningar …</p>
+      <div id="wdays"></div>
+      <div id="cal"></div>
+      <div class="legend"><span><i style="background:rgba(233,200,106,.6)"></i>Bokad</span><span><i style="border:1px dashed #e9c86a"></i>Väntar på OK</span><span><i style="border:1px solid #a0e6b4"></i>Ledigt – tryck för att boka</span></div>
+    </section>
+    <section class="card form" aria-labelledby="fh">
+      <h2 id="fh">Skicka förfrågan</h2>
+      <p class="note">Tiden är bokad först när kansliet har gett OK. Du får svar på telefon eller e-post.</p>
+      <form id="f" novalidate>
+        <label>Datum<input type="date" id="f-date" required></label>
+        <div class="two">
+          <label>Från<select id="f-start" required></select></label>
+          <label>Till<select id="f-end" required></select></label>
+        </div>
+        <label>Lag<select id="f-team" required><option value="">Välj lag</option></select></label>
+        <label>Ändamål<select id="f-purpose"><option>Föräldramöte</option><option>Teori</option><option>Lagmöte</option><option>Avslutning</option><option>Styrelsemöte</option><option selected>Annat</option></select></label>
+        <label>Rubrik (valfritt)<input id="f-title" maxlength="80" placeholder="Till exempel föräldramöte inför våren"></label>
+        <label>Ditt namn<input id="f-name" maxlength="60" autocomplete="name" required></label>
+        <label>Telefon eller e-post<input id="f-contact" maxlength="80" autocomplete="tel" required></label>
+        <label>Upprepa<select id="f-rep"><option value="1">Bara denna gång</option><option value="4">Varje vecka, 4 veckor</option><option value="8">Varje vecka, 8 veckor</option><option value="12">Varje vecka, 12 veckor</option><option value="16">Varje vecka, 16 veckor</option></select></label>
+        <div class="hp" aria-hidden="true"><label>Lämna tomt<input id="f-web" tabindex="-1" autocomplete="off"></label></div>
+        <div class="msg err" id="err" role="alert" hidden></div>
+        <div class="msg ok" id="ok" role="status" hidden></div>
+        <button class="send" type="submit" id="send">Skicka förfrågan</button>
+      </form>
+      <p class="note" style="margin-top:14px">Namn och kontaktuppgifter syns bara för kansliet. I kalendern visas bara lag och tid.</p>
+    </section>
+  </div>
+</main>
+<footer>Järfälla Football Academy · <a href="traningstider.html">Träningstider</a> · <a href="arshjul.html">Årshjul</a> · <a href="mailto:info@jarfallafa.se">info@jarfallafa.se</a></footer>
+<script>
+{
+const API = "__ENDPOINT__";
+const LEAD_H = 48;
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const ds = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ds(d); };
+const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const hhmm = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60);
+const hm = m => m % 60 ? hhmm(m) : String(Math.floor(m / 60));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const today = () => ds(new Date());
+const hours = d => [0, 6].includes(parse(d).getDay()) ? [12, 22] : [15, 23];
+const monday = s => add(s, -((parse(s).getDay() + 6) % 7));
+const wk = s => { const d = parse(s); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7)); const w1 = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7); };
+const longDay = s => cap(parse(s).toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" }));
+let view = "vecka", day = today(), bookings = [], loaded = false;
+try { const v = localStorage.getItem("jfaKV"); if (["dag","vecka","manad"].includes(v)) view = v; } catch (e) {}
+if (matchMedia("(max-width:650px)").matches && view === "manad") view = "vecka";
+
+function earliest() { const d = new Date(Date.now() + LEAD_H * 36e5); return [ds(d), d.getHours() * 60 + d.getMinutes()]; }
+function itemsOn(s) { return bookings.filter(b => b.date === s).sort((a, b) => a.start.localeCompare(b.start)); }
+function free(s) {
+  const [ed, em] = earliest();
+  if (s < ed) return [];
+  const [lo, hi] = hours(s);
+  let from = lo * 60;
+  if (s === ed) from = Math.max(from, Math.ceil((em + 1) / 15) * 15);
+  const out = []; let cur = from;
+  for (const b of itemsOn(s)) {
+    const a = mins(b.start), e = mins(b.end);
+    if (a >= hi * 60) break;
+    if (a > cur && a - cur >= 30) out.push([cur, Math.min(a, hi * 60)]);
+    cur = Math.max(cur, e);
+  }
+  if (hi * 60 - cur >= 30) out.push([cur, hi * 60]);
+  return out;
+}
+const lbl = b => esc(b.team) + (b.status === "vantar" ? " · väntar på OK" : "");
+const evB = (b, style) => '<span class="ev' + (b.status === "vantar" ? " v" : "") + '"' + (style || "") + '><b>' + hhmm(mins(b.start)) + "–" + hhmm(mins(b.end)) + "</b> " + lbl(b) + "</span>";
+const frB = (s, a, e, style) => '<button class="fr" data-d="' + s + '" data-s="' + a + '" data-e="' + e + '"' + (style || "") + ' aria-label="Ledigt ' + hhmm(a) + " till " + hhmm(e) + ', boka"><b>' + hhmm(a) + "–" + hhmm(e) + "</b> Ledigt</button>";
+
+function render() {
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
+  const t = today(), C = $("#cal"), W = $("#wdays");
+  if (view === "manad") {
+    const m = day.slice(0, 7), first = parse(m + "-01"), off = (first.getDay() + 6) % 7;
+    const n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), start = add(m + "-01", -off), total = Math.ceil((off + n) / 7) * 7;
+    let h = "";
+    for (let i = 0; i < total; i++) {
+      const s = add(start, i);
+      if (i % 7 === 0) h += '<button class="wn" data-wk="' + s + '" aria-label="Vecka ' + wk(s) + '">' + wk(s) + "</button>";
+      const it = itemsOn(s), f = s.slice(0, 7) === m ? free(s) : [];
+      h += '<button class="day' + (s.slice(0, 7) !== m ? " out" : "") + (s < t ? " past" : "") + (s === t ? " today" : "") + (s === day ? " sel" : "") + '" data-day="' + s + '"><span class="num">' + (+s.slice(8)) + "</span>" +
+        (it.length ? '<span class="cnt">' + it.length + " bokad" + (it.length > 1 ? "e" : "") + "</span>" : "") +
+        it.slice(0, 3).map(b => '<span class="bk' + (b.status === "vantar" ? " v" : "") + '"><b>' + hm(mins(b.start)) + "–" + hm(mins(b.end)) + "</b> " + esc(b.team) + "</span>").join("") +
+        (f.length ? '<span class="lf">Ledigt ' + f.slice(0, 2).map(([a, e]) => hm(a) + "–" + hm(e)).join(", ") + "</span>" : "") + "</button>";
+    }
+    W.className = "wdays"; W.innerHTML = "<span>v.</span><span>Mån</span><span>Tis</span><span>Ons</span><span>Tor</span><span>Fre</span><span>Lör</span><span>Sön</span>";
+    C.className = "days"; C.innerHTML = h;
+    $("#title").textContent = cap(first.toLocaleDateString("sv-SE", { month: "long", year: "numeric" }));
+  } else if (view === "vecka") {
+    const mo = monday(day); let h = "";
+    for (let i = 0; i < 7; i++) {
+      const s = add(mo, i), parts = itemsOn(s).map(b => [mins(b.start), evB(b)]);
+      for (const [a, e] of free(s)) parts.push([a, frB(s, a, e)]);
+      parts.sort((x, y) => x[0] - y[0]);
+      h += '<div class="col' + (s === day ? " sel" : "") + (s < t ? " past" : "") + '"><button class="ch" data-day="' + s + '">' + esc(cap(parse(s).toLocaleDateString("sv-SE", { weekday: "short" }))) + "<b>" + (+s.slice(8)) + "</b></button>" +
+        (parts.length ? parts.map(p => p[1]).join("") : '<span style="font-size:12.5px;color:rgba(255,255,255,.5)">' + (s < t ? "" : "Inget ledigt att boka") + "</span>") + "</div>";
+    }
+    const e = add(mo, 6);
+    W.className = ""; W.innerHTML = "";
+    C.className = "week"; C.innerHTML = h;
+    $("#title").textContent = "Vecka " + wk(mo) + " · " + (+mo.slice(8)) + " " + parse(mo).toLocaleDateString("sv-SE", { month: "short" }) + "–" + parse(e).toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
+  } else {
+    const it = itemsOn(day); let [h0, h1] = hours(day);
+    for (const b of it) { h0 = Math.min(h0, Math.floor(mins(b.start) / 60)); h1 = Math.max(h1, Math.ceil(mins(b.end) / 60)); }
+    const PX = 52, pos = (a, e) => ' style="top:' + ((a - h0 * 60) / 60 * PX + 2) + "px;height:" + Math.max((e - a) / 60 * PX - 4, 24) + 'px"';
+    let rows = ""; for (let x = h0; x < h1; x++) rows += '<div class="hr">' + pad(x) + ":00</div>";
+    const ev = it.map(b => evB(b, pos(mins(b.start), mins(b.end)))).join("") + free(day).map(([a, e]) => frB(day, a, e, pos(a, e))).join("");
+    W.className = ""; W.innerHTML = "";
+    C.className = ""; C.innerHTML = '<div class="tl" style="height:' + (h1 - h0) * PX + 'px">' + rows + '<div class="tl-ev">' + ev + "</div></div>";
+    $("#title").textContent = longDay(day) + " · v. " + wk(day);
+  }
+}
+
+function fillTimes(date, s, e) {
+  const [lo, hi] = hours(date || day);
+  const opts = (from, to) => { let h = ""; for (let m = from; m <= to; m += 15) h += '<option value="' + hhmm(m) + '">' + hhmm(m) + "</option>"; return h; };
+  $("#f-start").innerHTML = opts(lo * 60, hi * 60 - 15);
+  $("#f-end").innerHTML = opts(lo * 60 + 15, hi * 60);
+  if (s != null) $("#f-start").value = hhmm(s);
+  if (e != null) $("#f-end").value = hhmm(e);
+}
+function pick(date, s, e) {
+  day = date; render();
+  $("#f-date").value = date; fillTimes(date, s, Math.min(e, s + 120));
+  $("#err").hidden = true; $("#ok").hidden = true;
+  $("#f").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
+  setTimeout(() => $("#f-team").focus({ preventScroll: true }), 300);
+}
+
+document.addEventListener("click", e => {
+  const v = e.target.closest(".seg button");
+  if (v) { view = v.dataset.v; try { localStorage.setItem("jfaKV", view); } catch (x) {} render(); return; }
+  const f = e.target.closest("button.fr");
+  if (f) { pick(f.dataset.d, +f.dataset.s, +f.dataset.e); return; }
+  const w = e.target.closest("button[data-wk]");
+  if (w) { day = w.dataset.wk < today() && add(w.dataset.wk, 6) >= today() ? today() : w.dataset.wk; view = "vecka"; render(); return; }
+  const d = e.target.closest("button[data-day]");
+  if (d) { day = d.dataset.day; if (view === "manad") view = "dag"; render(); }
+});
+$("#today").onclick = () => { day = today(); render(); };
+const step = n => { if (view === "manad") { const d = parse(day.slice(0, 7) + "-01"); d.setMonth(d.getMonth() + n); day = ds(d); } else day = add(day, view === "vecka" ? 7 * n : n); render(); };
+$("#prev").onclick = () => step(-1);
+$("#next").onclick = () => step(1);
+$("#f-date").addEventListener("change", () => { const v = $("#f-date").value; if (v) { const s = $("#f-start").value, e = $("#f-end").value; fillTimes(v); if (s) $("#f-start").value = s; if (e) $("#f-end").value = e; } });
+
+try { const p = JSON.parse(localStorage.getItem("jfaKP") || "{}"); if (p.name) $("#f-name").value = p.name; if (p.contact) $("#f-contact").value = p.contact; window._team = p.team; } catch (e) {}
+
+$("#f").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const err = $("#err"), ok = $("#ok"); err.hidden = true; ok.hidden = true;
+  const body = { date: $("#f-date").value, start: $("#f-start").value, end: $("#f-end").value, team: $("#f-team").value, purpose: $("#f-purpose").value, title: $("#f-title").value.trim(), name: $("#f-name").value.trim(), contact: $("#f-contact").value.trim(), repeat: $("#f-rep").value, website: $("#f-web").value };
+  const say = m => { err.textContent = m; err.hidden = false; };
+  if (!body.date || !body.start || !body.end) return say("Välj datum och tider.");
+  if (mins(body.end) <= mins(body.start)) return say("Sluttiden måste vara efter starttiden.");
+  if (!body.team) return say("Välj ditt lag.");
+  if (!body.name) return say("Skriv ditt namn.");
+  if (!body.contact) return say("Skriv telefon eller e-post så att kansliet kan nå dig.");
+  const [ed, em] = earliest();
+  if (body.date < ed || (body.date === ed && mins(body.start) < em)) return say("Boka minst två dygn i förväg. Behöver ni lokalen tidigare, kontakta kansliet.");
+  try { localStorage.setItem("jfaKP", JSON.stringify({ name: body.name, contact: body.contact, team: body.team })); } catch (e) {}
+  $("#send").disabled = true; $("#send").textContent = "Skickar …";
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!j.ok) say(j.error || "Det gick inte att skicka. Försök igen.");
+    else {
+      ok.textContent = "Förfrågan är skickad för " + j.created.length + (j.created.length === 1 ? " dag" : " dagar") + ". Kansliet hör av sig när tiden har fått OK." + (j.skipped && j.skipped.length ? " Upptagna datum som hoppades över: " + j.skipped.join(", ") + "." : "");
+      ok.hidden = false; $("#f-title").value = ""; $("#f-rep").value = "1";
+      await load();
+    }
+  } catch (e) { say("Det gick inte att nå bokningen just nu. Försök igen om en stund."); }
+  $("#send").disabled = false; $("#send").textContent = "Skicka förfrågan";
+});
+
+async function load() {
+  try {
+    const r = await fetch(API + "?from=" + add(today(), -7) + "&to=" + add(today(), 400));
+    const j = await r.json();
+    bookings = j.bookings || [];
+    const sel = $("#f-team"), keep = sel.value || window._team || "";
+    sel.innerHTML = '<option value="">Välj lag</option>' + (j.teams || []).map(t => '<option>' + esc(t) + "</option>").join("");
+    if (keep) sel.value = keep;
+    $("#status").hidden = true; loaded = true;
+  } catch (e) {
+    $("#status").textContent = "Kalendern kunde inte hämtas just nu. Ladda om sidan om en stund.";
+  }
+  render();
+}
+fillTimes(day);
+render();
+load();
+setInterval(load, 120000);
+}
+</script>
+</body>
+</html>
