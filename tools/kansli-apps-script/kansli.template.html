@@ -103,7 +103,7 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
 <main>
   <div class="brand"><img src="jfa-logo.png" alt="Järfälla Football Academy">JFA / KANSLIET · MÄLDGATAN 14</div>
   <h1>Boka vårt <em>kansli.</em></h1>
-  <p class="lead">Välj en ledig tid i kalendern och skicka en förfrågan. Mogge på kansliet ger OK, och då är tiden er. Ingen inloggning behövs.</p>
+  <p class="lead">Välj en ledig tid i kalendern och skicka en förfrågan. Kansliet ger er en bekräftelse, och då är tiden er. Ingen inloggning behövs.</p>
   <ul class="rules">
     <li><b>Vardagar</b> 15–23</li>
     <li><b>Helger</b> 12–22</li>
@@ -122,11 +122,11 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
       <p class="status" id="status" role="status">Hämtar bokningar …</p>
       <div id="wdays"></div>
       <div id="cal"></div>
-      <div class="legend"><span><i style="background:rgba(233,200,106,.6)"></i>Bokad</span><span><i style="border:1px dashed #e9c86a"></i>Väntar på OK</span><span><i style="border:1px solid #a0e6b4"></i>Ledigt – tryck för att boka</span></div>
+      <div class="legend"><span><i style="background:rgba(233,200,106,.6)"></i>Bokad</span><span><i style="border:1px dashed #e9c86a"></i>Väntar på bekräftelse</span><span><i style="border:1px solid #a0e6b4"></i>Ledigt – tryck för att boka</span></div>
     </section>
     <section class="card form" aria-labelledby="fh">
       <h2 id="fh">Skicka förfrågan</h2>
-      <p class="note">Tiden är bokad först när kansliet har gett OK. Du får svar på telefon eller e-post.</p>
+      <p class="note">Tiden är bokad när kansliet har gett er en bekräftelse. Du får svar på telefon eller e-post.</p>
       <form id="f" novalidate>
         <label>Datum<input type="date" id="f-date" required></label>
         <div class="two">
@@ -190,7 +190,7 @@ function free(s) {
   if (hi * 60 - cur >= 30) out.push([cur, hi * 60]);
   return out;
 }
-const lbl = b => esc(b.team) + (b.status === "vantar" ? " · väntar på OK" : "");
+const lbl = b => esc(b.team) + (b.status === "vantar" ? " · väntar på bekräftelse" : "");
 const evB = (b, style) => '<span class="ev' + (b.status === "vantar" ? " v" : "") + '"' + (style || "") + '><b>' + hhmm(mins(b.start)) + "–" + hhmm(mins(b.end)) + "</b> " + lbl(b) + "</span>";
 const frB = (s, a, e, style) => '<button class="fr" data-d="' + s + '" data-s="' + a + '" data-e="' + e + '"' + (style || "") + ' aria-label="Ledigt ' + hhmm(a) + " till " + hhmm(e) + ', boka"><b>' + hhmm(a) + "–" + hhmm(e) + "</b> Ledigt</button>";
 
@@ -291,7 +291,7 @@ $("#f").addEventListener("submit", async ev => {
     const j = await r.json();
     if (!j.ok) say(j.error || "Det gick inte att skicka. Försök igen.");
     else {
-      ok.textContent = "Förfrågan är skickad för " + j.created.length + (j.created.length === 1 ? " dag" : " dagar") + ". Kansliet hör av sig när tiden har fått OK." + (j.skipped && j.skipped.length ? " Upptagna datum som hoppades över: " + j.skipped.join(", ") + "." : "");
+      ok.textContent = "Förfrågan är skickad för " + j.created.length + (j.created.length === 1 ? " dag" : " dagar") + ". Kansliet hör av sig med en bekräftelse." + (j.skipped && j.skipped.length ? " Upptagna datum som hoppades över: " + j.skipped.join(", ") + "." : "");
       ok.hidden = false; $("#f-title").value = ""; $("#f-rep").value = "1";
       await load();
     }
