@@ -187,7 +187,7 @@ function sendReplies() {
       subject = 'Bekräftelse: kansliet ' + when;
       body = 'Hej ' + name + ',\n\nNi har fått kansliet på Mäldgatan 14 ' + when + ' (' + team + ').' +
         (note ? '\n\n' + note : '') +
-        '\n\nIngången är från balkongen runt hörnet. Lokalen är skofri, så ta av er skorna direkt när ni kommer in.' +
+        '\n\nIngången är från ”Balkongen” runt hörnet, i bottenvåningen. Lokalen är skofri, så ta av er skorna direkt när ni kommer in.' +
         '\n\nInnan ni går: plocka undan, torka av borden, källsortera soporna i miljörummet bredvid huvudingången till porten (öppnas med brickan), stäng fönster, släck och lås.' +
         '\n\nVälkomna!\nJFA Kansliet';
     } else if (status === 'Nekad') {
