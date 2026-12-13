@@ -84,6 +84,14 @@ select option{color:var(--ink)}
 .msg.ok{background:#d5ecdf;color:#123f2c}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .status{color:var(--soft);font-size:14px;padding:0 16px 12px}
+.house{margin:22px 0 0;padding:20px}
+.house h2{margin:0 0 4px;font-size:22px}
+.house p{margin:0 0 12px;color:var(--soft);font-size:14px}
+.house ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.house li{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;color:var(--soft)}
+.house li b{display:block;color:#fff;font-size:15px;margin-bottom:2px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px}
+.agree input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#e9c86a}
 footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.form{position:static}}
 @media(max-width:650px){
@@ -109,6 +117,7 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
     <li><b>Helger</b> 12–22</li>
     <li>Minst <b>två dygn</b> i förväg</li>
     <li>Högst <b>25</b> personer</li>
+    <li><a href="#regler" style="color:inherit">Lämna lokalen <b>städad</b></a></li>
   </ul>
   <div class="grid">
     <section class="card" aria-label="Kalender">
@@ -139,6 +148,7 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
         <label>Ditt namn<input id="f-name" maxlength="60" autocomplete="name" required></label>
         <label>Telefon eller e-post<input id="f-contact" maxlength="80" autocomplete="tel" required></label>
         <label>Upprepa<select id="f-rep"><option value="1">Bara denna gång</option><option value="4">Varje vecka, 4 veckor</option><option value="8">Varje vecka, 8 veckor</option><option value="12">Varje vecka, 12 veckor</option><option value="16">Varje vecka, 16 veckor</option></select></label>
+        <label class="agree"><input type="checkbox" id="f-agree" required><span>Vi lämnar lokalen städad och i gott skick enligt <a href="#regler">reglerna för lokalen</a>.</span></label>
         <div class="hp" aria-hidden="true"><label>Lämna tomt<input id="f-web" tabindex="-1" autocomplete="off"></label></div>
         <div class="msg err" id="err" role="alert" hidden></div>
         <div class="msg ok" id="ok" role="status" hidden></div>
@@ -147,6 +157,18 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
       <p class="note" style="margin-top:14px">Namn och kontaktuppgifter syns bara för kansliet. I kalendern visas bara lag och tid.</p>
     </section>
   </div>
+  <section class="card house" id="regler" aria-labelledby="rh">
+    <h2 id="rh">Så lämnar ni lokalen</h2>
+    <p>Kansliet delas av hela föreningen. Den som bokar ansvarar för att lokalen är i samma skick efteråt som när ni kom.</p>
+    <ul>
+      <li><b>Plocka undan</b>Ställ tillbaka bord och stolar som de stod, och ta med allt ni har haft med er.</li>
+      <li><b>Torka och diska</b>Torka av borden. Diska och ställ in koppar, glas och annat ni har använt.</li>
+      <li><b>Sopor</b>Töm papperskorgarna och ta ut soporna. Sopa eller torka upp om något har spillts.</li>
+      <li><b>Stäng och lås</b>Stäng fönstren, släck lamporna, stäng av det som är påslaget och lås efter er.</li>
+      <li><b>En ledare på plats</b>En vuxen ledare från laget är med hela tiden och är sist ut.</li>
+      <li><b>Säg till direkt</b>Har något gått sönder eller saknas, meddela kansliet samma dag på info@jarfallafa.se.</li>
+    </ul>
+  </section>
 </main>
 <footer>Järfälla Football Academy · <a href="traningstider.html">Träningstider</a> · <a href="arshjul.html">Årshjul</a> · <a href="mailto:info@jarfallafa.se">info@jarfallafa.se</a></footer>
 <script>
@@ -282,6 +304,7 @@ $("#f").addEventListener("submit", async ev => {
   if (!body.team) return say("Välj ditt lag.");
   if (!body.name) return say("Skriv ditt namn.");
   if (!body.contact) return say("Skriv telefon eller e-post så att kansliet kan nå dig.");
+  if (!$("#f-agree").checked) return say("Bekräfta att ni lämnar lokalen städad och i gott skick.");
   const [ed, em] = earliest();
   if (body.date < ed || (body.date === ed && mins(body.start) < em)) return say("Boka minst två dygn i förväg. Behöver ni lokalen tidigare, kontakta kansliet.");
   try { localStorage.setItem("jfaKP", JSON.stringify({ name: body.name, contact: body.contact, team: body.team })); } catch (e) {}
@@ -292,7 +315,7 @@ $("#f").addEventListener("submit", async ev => {
     if (!j.ok) say(j.error || "Det gick inte att skicka. Försök igen.");
     else {
       ok.textContent = "Förfrågan är skickad för " + j.created.length + (j.created.length === 1 ? " dag" : " dagar") + ". Kansliet hör av sig med en bekräftelse." + (j.skipped && j.skipped.length ? " Upptagna datum som hoppades över: " + j.skipped.join(", ") + "." : "");
-      ok.hidden = false; $("#f-title").value = ""; $("#f-rep").value = "1";
+      ok.hidden = false; $("#f-title").value = ""; $("#f-rep").value = "1"; $("#f-agree").checked = false;
       await load();
     }
   } catch (e) { say("Det gick inte att nå bokningen just nu. Försök igen om en stund."); }
