@@ -84,7 +84,7 @@ select option{color:var(--ink)}
 .msg.ok{background:#d5ecdf;color:#123f2c}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .status{color:var(--soft);font-size:14px;padding:0 16px 12px}
-.house{margin:22px 0 0;padding:20px}
+.house{margin:0 0 22px;padding:20px}
 .house h2{margin:0 0 4px;font-size:22px}
 .house p{margin:0 0 12px;color:var(--soft);font-size:14px}
 .house ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
@@ -119,6 +119,18 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
     <li>Högst <b>25</b> personer</li>
     <li><a href="#regler" style="color:inherit">Lämna lokalen <b>städad</b></a></li>
   </ul>
+  <section class="card house" id="regler" aria-labelledby="rh">
+    <h2 id="rh">Så lämnar ni lokalen</h2>
+    <p>Kansliet delas av hela föreningen. Den som bokar ansvarar för att lokalen är i samma skick efteråt som när ni kom.</p>
+    <ul>
+      <li><b>Plocka undan</b>Ställ tillbaka bord och stolar som de stod, och ta med allt ni har haft med er.</li>
+      <li><b>Torka och diska</b>Torka av borden. Diska och ställ in koppar, glas och annat ni har använt.</li>
+      <li><b>Sopor</b>Töm papperskorgarna och ta ut soporna. Sopa eller torka upp om något har spillts.</li>
+      <li><b>Stäng och lås</b>Stäng fönstren, släck lamporna, stäng av det som är påslaget och lås efter er.</li>
+      <li><b>En ledare på plats</b>En vuxen ledare från laget är med hela tiden och är sist ut.</li>
+      <li><b>Säg till direkt</b>Har något gått sönder eller saknas, meddela kansliet samma dag på info@jarfallafa.se.</li>
+    </ul>
+  </section>
   <div class="grid">
     <section class="card" aria-label="Kalender">
       <div class="cal-head">
@@ -158,18 +170,6 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
       <p class="note" style="margin-top:14px">Namn och kontaktuppgifter syns bara för kansliet. I kalendern visas bara lag och tid.</p>
     </section>
   </div>
-  <section class="card house" id="regler" aria-labelledby="rh">
-    <h2 id="rh">Så lämnar ni lokalen</h2>
-    <p>Kansliet delas av hela föreningen. Den som bokar ansvarar för att lokalen är i samma skick efteråt som när ni kom.</p>
-    <ul>
-      <li><b>Plocka undan</b>Ställ tillbaka bord och stolar som de stod, och ta med allt ni har haft med er.</li>
-      <li><b>Torka och diska</b>Torka av borden. Diska och ställ in koppar, glas och annat ni har använt.</li>
-      <li><b>Sopor</b>Töm papperskorgarna och ta ut soporna. Sopa eller torka upp om något har spillts.</li>
-      <li><b>Stäng och lås</b>Stäng fönstren, släck lamporna, stäng av det som är påslaget och lås efter er.</li>
-      <li><b>En ledare på plats</b>En vuxen ledare från laget är med hela tiden och är sist ut.</li>
-      <li><b>Säg till direkt</b>Har något gått sönder eller saknas, meddela kansliet samma dag på info@jarfallafa.se.</li>
-    </ul>
-  </section>
 </main>
 <footer>Järfälla Football Academy · <a href="traningstider.html">Träningstider</a> · <a href="arshjul.html">Årshjul</a> · <a href="mailto:info@jarfallafa.se">info@jarfallafa.se</a></footer>
 <script>
