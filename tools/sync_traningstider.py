@@ -1,3 +1,4 @@
+"""UTGÅNGEN 13/12 2026 – träningstiderna är inte längre publika. Se README."""
 """Bygger traningstider.html (visningsversion för GitHub Pages) från claude.ai-artefakten.
 
 Användning: python3 tools/sync_traningstider.py <artefaktens-index.html> <artefaktens-version>

@@ -12,5 +12,5 @@ Järfälla Football Academy – sidor på GitHub Pages, på adressen https://bok
   – bokningarna ligger i kalkylarket "JFA Kanslibokning" på jarfallafa@gmail.com (Status → Godkänd/Nekad)
   – backend: tools/kansli-apps-script/Code.gs (Apps Script-webbapp), regler: vardagar 15–22, helger 12–22, minst 48 h i förväg
 - **Lagbudget 2027** (för lagledare och lagkassörer, exempelvärden, sparas i webbläsaren): https://boka.jarfallafa.se/lagbudget-2027.html
-- Träningstider vinter 2026/27: https://boka.jarfallafa.se/traningstider.html
+- Träningstider vinter 2026/27: endast för klubbchef, akademichef och Ricky – i Claude (https://claude.ai/artifact/AVEaZ7CQ3QFNYjpFku6pPZ). Den öppna sidan visar bara en hänvisning.
 - Bokningsformulär inomhustider: https://boka.jarfallafa.se/

@@ -7,7 +7,6 @@
       {"id": "admin", "name": "JFA – Föreningen (öppen)", "url": "https://boka.jarfallafa.se/admin.html", "info": "Kalender, möten, organisation, dokument och länkar"},
       {"id": "dashboard", "name": "JFA Dashboard", "url": "https://boka.jarfallafa.se/dashboard.html"},
       {"id": "arshjul", "name": "Årshjul", "url": "https://boka.jarfallafa.se/arshjul.html"},
-      {"id": "traningstider", "name": "Träningstider", "url": "https://boka.jarfallafa.se/traningstider.html"},
       {"id": "serie", "name": "Serieanmälan 2027", "url": "https://boka.jarfallafa.se/serieanmalan-2027.html"},
       {"id": "kansli", "name": "Kansliet", "url": "https://boka.jarfallafa.se/kansli.html"},
       {"id": "bokning", "name": "Bokningsformulär inomhustider", "url": "https://boka.jarfallafa.se/index.html"}
