@@ -16,7 +16,8 @@ const TEAMS = 'Lag';
 const NOTIFY = 'info@jarfallafa.se';
 const LEAD_HOURS = 48;
 const MAX_REPEAT = 16;
-const HEAD = ['ID', 'Skapad', 'Datum', 'Start', 'Slut', 'Lag', 'Ändamål', 'Rubrik', 'Namn', 'Kontakt', 'Status', 'Notering'];
+const HEAD = ['ID', 'Skapad', 'Datum', 'Start', 'Slut', 'Lag', 'Ändamål', 'Rubrik', 'Namn', 'Kontakt', 'Status', 'Notering', 'Svar skickat'];
+const STATUSES = ['Väntar', 'Godkänd', 'Nekad', 'Ny tid föreslagen', 'Avbokad'];
 const OPEN = ['Väntar', 'Godkänd'];
 const PURPOSES = ['Föräldramöte', 'Teori', 'Lagmöte', 'Avslutning', 'Styrelsemöte', 'Annat'];
 
@@ -98,7 +99,7 @@ function doPost(e) {
       const clash = existing.some(r => r.date === d && toMin(r.start) < en && toMin(r.end) > s);
       if (clash) { skipped.push(d); continue; }
       const id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      sh.appendRow([id, now, d, start, end, team, purpose || 'Annat', title, name, contact, 'Väntar', '']);
+      sh.appendRow([id, now, d, start, end, team, purpose || 'Annat', title, name, contact, 'Väntar', '', '']);
       created.push(d);
     }
     if (!created.length) return json_({ ok: false, error: 'Tiden är redan bokad eller har en förfrågan. Välj en annan tid.' });
@@ -124,8 +125,8 @@ function setup() {
   if (first.getName() !== SHEET && first.getLastRow() === 0) ss.deleteSheet(first);
   sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#0B3D0B').setFontColor('#ffffff');
   sh.setFrozenRows(1);
-  sh.getRange('A:L').setNumberFormat('@');
-  const rule = SpreadsheetApp.newDataValidation().requireValueInList(['Väntar', 'Godkänd', 'Nekad', 'Avbokad'], true).build();
+  sh.getRange('A:M').setNumberFormat('@');
+  const rule = SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build();
   sh.getRange('K2:K2000').setDataValidation(rule);
   const k = sh.getRange('K2:K2000');
   sh.setConditionalFormatRules([
@@ -155,7 +156,67 @@ function setup() {
       ['2027-02-21', '18:00', '20:00', 'Hyresvärden', 'Annat', 'Hyresvärden – föreningen vi hyr av'],
     ];
     sh.getRange(2, 1, seed.length, HEAD.length).setValues(seed.map((r, i) =>
-      ['s' + (i + 1), now, r[0], r[1], r[2], r[3], r[4], r[5], 'Mogge', '', 'Godkänd', 'Inlagd av kansliet']));
+      ['s' + (i + 1), now, r[0], r[1], r[2], r[3], r[4], r[5], 'Mogge', '', 'Godkänd', 'Inlagd av kansliet', 'Inlagd av kansliet']));
   }
+  return 'Klart';
+}
+
+/**
+ * Skickar svar till den som bokat när Status ändras till Godkänd, Nekad eller Ny tid föreslagen.
+ * Körs var 5:e minut (installTriggers). Fungerar oavsett om statusen ändras för hand eller av Jarvis.
+ * Har den som bokat bara angett telefon skrivs "Ring/SMS" i kolumnen Svar skickat i stället.
+ */
+function sendReplies() {
+  const sh = sheet_();
+  if (sh.getRange(1, 13).getValue() !== 'Svar skickat') sh.getRange(1, 13).setValue('Svar skickat').setFontWeight('bold').setBackground('#0B3D0B').setFontColor('#ffffff');
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return;
+  const data = sh.getRange(2, 1, n, 13).getValues();
+  const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+  data.forEach((r, i) => {
+    const status = String(r[10]).trim(), sent = String(r[12]).trim();
+    if (sent || !['Godkänd', 'Nekad', 'Ny tid föreslagen'].includes(status)) return;
+    const date = fmtCell(r[2]), start = fmtTime(r[3]), end = fmtTime(r[4]);
+    const team = String(r[5]), name = String(r[8]).split(' ')[0] || 'hej', note = String(r[11]).trim();
+    const m = String(r[9]).match(EMAIL);
+    const stamp = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+    if (!m) { sh.getRange(i + 2, 13).setValue('Ring/SMS ' + String(r[9]) + ' (' + stamp + ')'); return; }
+    const when = date + ' kl. ' + start + '–' + end;
+    let subject, body;
+    if (status === 'Godkänd') {
+      subject = 'Bekräftelse: kansliet ' + when;
+      body = 'Hej ' + name + ',\n\nNi har fått kansliet på Mäldgatan 14 ' + when + ' (' + team + ').' +
+        (note ? '\n\n' + note : '') +
+        '\n\nInnan ni går: plocka undan, torka av borden, töm soporna, stäng fönster, släck och lås.' +
+        '\n\nVälkomna!\nJFA Kansliet';
+    } else if (status === 'Nekad') {
+      subject = 'Kansliet ' + when + ' – tiden går inte';
+      body = 'Hej ' + name + ',\n\nTyvärr kan vi inte ge er kansliet ' + when + '.' +
+        (note ? '\n\n' + note : '') +
+        '\n\nVälj gärna en annan ledig tid på https://boka.jarfallafa.se/kansli.html\n\nMvh\nJFA Kansliet';
+    } else {
+      subject = 'Kansliet – förslag på annan tid';
+      body = 'Hej ' + name + ',\n\nTiden ni bad om (' + when + ') fungerar inte, men vi kan erbjuda en annan.' +
+        (note ? '\n\n' + note : '') +
+        '\n\nSvara på det här mejlet om förslaget passar, eller skicka en ny förfrågan på https://boka.jarfallafa.se/kansli.html\n\nMvh\nJFA Kansliet';
+    }
+    MailApp.sendEmail({ to: m[0], subject: subject, body: body, name: 'JFA Kansliet', replyTo: NOTIFY });
+    sh.getRange(i + 2, 13).setValue('Mejl ' + stamp);
+  });
+}
+
+/** Körs en gång: startar sendReplies var 5:e minut. */
+function installTriggers() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'sendReplies').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('sendReplies').timeBased().everyMinutes(5).create();
+  const sh = sheet_();
+  sh.getRange('K2:K2000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build());
+  sh.getRange('M:M').setNumberFormat('@');
+  const n = sh.getLastRow() - 1;
+  if (n > 0) {
+    const r = sh.getRange(2, 13, n, 1), v = r.getValues();
+    r.setValues(v.map(x => [String(x[0]) || 'Före utskick']));
+  }
+  sendReplies();
   return 'Klart';
 }
