@@ -24,7 +24,7 @@ const PURPOSES = ['Föräldramöte', 'Teori', 'Lagmöte', 'Avslutning', 'Styrels
 function hoursFor(dateStr) {
   const d = new Date(dateStr + 'T12:00:00');
   const wd = d.getDay();
-  return (wd === 0 || wd === 6) ? [12, 22] : [15, 23];
+  return (wd === 0 || wd === 6) ? [12, 22] : [15, 22];
 }
 const toMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
 const fmtCell = v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v || '');
@@ -82,7 +82,7 @@ function doPost(e) {
   if (s % 15 || en % 15 || en <= s) return json_({ ok: false, error: 'Välj tider i kvartar, och en sluttid efter starttiden.' });
   const [lo, hi] = hoursFor(date);
   if (s < lo * 60 || en > hi * 60)
-    return json_({ ok: false, error: 'Den dagen kan lokalen bokas ' + lo + '–' + hi + ' (vardagar 15–23, helger 12–22).' });
+    return json_({ ok: false, error: 'Den dagen kan lokalen bokas ' + lo + '–' + hi + ' (vardagar 15–22, helger 12–22).' });
   const earliest = new Date(Date.now() + LEAD_HOURS * 3600e3);
   const startAt = Utilities.parseDate(date + ' ' + start, TZ, 'yyyy-MM-dd HH:mm');
   if (startAt < earliest) return json_({ ok: false, error: 'Boka minst två dygn i förväg. Behöver ni lokalen tidigare, kontakta kansliet.' });

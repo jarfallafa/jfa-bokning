@@ -113,7 +113,7 @@ footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
   <h1>Boka vårt <em>kansli.</em></h1>
   <p class="lead">Välj en ledig tid i kalendern och skicka en förfrågan. Kansliet ger er en bekräftelse, och då är tiden er. Ingen inloggning behövs.</p>
   <ul class="rules">
-    <li><b>Vardagar</b> 15–23</li>
+    <li><b>Vardagar</b> 15–22</li>
     <li><b>Helger</b> 12–22</li>
     <li>Minst <b>två dygn</b> i förväg</li>
     <li>Högst <b>25</b> personer</li>
@@ -190,7 +190,7 @@ const hm = m => m % 60 ? hhmm(m) : String(Math.floor(m / 60));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const today = () => ds(new Date());
-const hours = d => [0, 6].includes(parse(d).getDay()) ? [12, 22] : [15, 23];
+const hours = d => [0, 6].includes(parse(d).getDay()) ? [12, 22] : [15, 22];
 const monday = s => add(s, -((parse(s).getDay() + 6) % 7));
 const wk = s => { const d = parse(s); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7)); const w1 = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7); };
 const longDay = s => cap(parse(s).toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" }));
