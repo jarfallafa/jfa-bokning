@@ -53,7 +53,7 @@ function doGet(e) {
   const to = /^\d{4}-\d{2}-\d{2}$/.test(p.to || '') ? p.to : '9999-12-31';
   const list = rows_()
     .filter(r => OPEN.includes(r.status) && r.date >= from && r.date <= to)
-    .map(r => ({ date: r.date, start: r.start, end: r.end, team: r.team, purpose: r.purpose, status: r.status === 'Godkänd' ? 'bokad' : 'vantar' }));
+    .map(r => ({ date: r.date, start: r.start, end: r.end, team: r.team, title: r.title, purpose: r.purpose, status: r.status === 'Godkänd' ? 'bokad' : 'vantar' }));
   return json_({ bookings: list, teams: teams_(), now: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm") });
 }
 

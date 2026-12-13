@@ -216,7 +216,8 @@ function free(s) {
   if (hi * 60 - cur >= 30) out.push([cur, hi * 60]);
   return out;
 }
-const lbl = b => esc(b.team) + (b.status === "vantar" ? " · väntar på bekräftelse" : "");
+const nm = b => b.title || b.team;
+const lbl = b => esc(nm(b)) + (b.status === "vantar" ? " · väntar på bekräftelse" : "");
 const evB = (b, style) => '<span class="ev' + (b.status === "vantar" ? " v" : "") + '"' + (style || "") + '><b>' + hhmm(mins(b.start)) + "–" + hhmm(mins(b.end)) + "</b> " + lbl(b) + "</span>";
 const frB = (s, a, e, style) => '<button class="fr" data-d="' + s + '" data-s="' + a + '" data-e="' + e + '"' + (style || "") + ' aria-label="Ledigt ' + hhmm(a) + " till " + hhmm(e) + ', boka"><b>' + hhmm(a) + "–" + hhmm(e) + "</b> Ledigt</button>";
 
@@ -233,7 +234,7 @@ function render() {
       const it = itemsOn(s), f = s.slice(0, 7) === m ? free(s) : [];
       h += '<button class="day' + (s.slice(0, 7) !== m ? " out" : "") + (s < t ? " past" : "") + (s === t ? " today" : "") + (s === day ? " sel" : "") + '" data-day="' + s + '"><span class="num">' + (+s.slice(8)) + "</span>" +
         (it.length ? '<span class="cnt">' + it.length + " bokad" + (it.length > 1 ? "e" : "") + "</span>" : "") +
-        it.slice(0, 3).map(b => '<span class="bk' + (b.status === "vantar" ? " v" : "") + '"><b>' + hm(mins(b.start)) + "–" + hm(mins(b.end)) + "</b> " + esc(b.team) + "</span>").join("") +
+        it.slice(0, 3).map(b => '<span class="bk' + (b.status === "vantar" ? " v" : "") + '"><b>' + hm(mins(b.start)) + "–" + hm(mins(b.end)) + "</b> " + esc(nm(b)) + "</span>").join("") +
         (f.length ? '<span class="lf">Ledigt ' + f.slice(0, 2).map(([a, e]) => hm(a) + "–" + hm(e)).join(", ") + "</span>" : "") + "</button>";
     }
     W.className = "wdays"; W.innerHTML = "<span>v.</span><span>Mån</span><span>Tis</span><span>Ons</span><span>Tor</span><span>Fre</span><span>Lör</span><span>Sön</span>";

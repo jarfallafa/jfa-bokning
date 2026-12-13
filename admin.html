@@ -86,7 +86,7 @@ const LINKS = [
 function vKalender() {
   const t = today();
   const items = D.meetings.filter(m => m.date >= t).map(m => ({ date: m.date, time: m.time, title: m.title, place: m.place }));
-  if (kansli) for (const b of kansli) if (b.status === "bokad" && b.date >= t) items.push({ date: b.date, time: b.start + "–" + b.end, title: "Kansliet: " + b.team + (b.purpose && b.purpose !== "Annat" ? " (" + b.purpose.toLowerCase() + ")" : ""), place: "Kansliet, Mäldgatan 14" });
+  if (kansli) for (const b of kansli) if (b.status === "bokad" && b.date >= t) items.push({ date: b.date, time: b.start + "–" + b.end, title: "Kansliet: " + (b.title || b.team), place: "Kansliet, Mäldgatan 14" });
   items.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   return "<h2>Kalender</h2><p class='sub'>Kommande möten och bokningar av kansliet." + (kansli ? "" : " Hämtar kansliets bokningar …") + "</p>" +
     (items.length ? "<ul class='list'>" + items.map(i => "<li class='row'><div class='when'>" + esc(fmt(i.date)) + (i.time ? "<br>" + esc(i.time) : "") + "</div><div><b>" + esc(i.title) + "</b><span>" + esc(i.place || "") + "</span></div></li>").join("") + "</ul>" : "<p class='empty'>Inget inplanerat just nu.</p>");
