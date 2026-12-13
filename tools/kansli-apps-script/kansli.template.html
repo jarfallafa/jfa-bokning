@@ -328,7 +328,7 @@ $("#f").addEventListener("submit", async ev => {
 
 async function load() {
   try {
-    const r = await fetch(API + "?from=" + add(today(), -7) + "&to=" + add(today(), 400));
+    const r = await fetch(API + "?from=" + add(today(), -90) + "&to=" + add(today(), 400));
     const j = await r.json();
     bookings = j.bookings || [];
     const sel = $("#f-team"), keep = sel.value || window._team || "";
