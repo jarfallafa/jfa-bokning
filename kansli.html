@@ -138,7 +138,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
     </section>
     <section class="card form" aria-labelledby="fh">
       <h2 id="fh">Skicka förfrågan</h2>
-      <p class="note">Tiden är bokad när kansliet har gett er en bekräftelse. Du får svar på telefon eller e-post.</p>
+      <p class="note">Tiden är bokad när kansliet har gett er en bekräftelse. Svaret kommer till din e-post.</p>
       <form id="f" novalidate>
         <label>Datum<input type="date" id="f-date" required></label>
         <div class="two">
@@ -149,7 +149,8 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
         <label>Ändamål<select id="f-purpose"><option>Föräldramöte</option><option>Teori</option><option>Lagmöte</option><option>Avslutning</option><option>Styrelsemöte</option><option selected>Annat</option></select></label>
         <label>Rubrik (valfritt)<input id="f-title" maxlength="80" placeholder="Till exempel föräldramöte inför våren"></label>
         <label>Ditt namn<input id="f-name" maxlength="60" autocomplete="name" required></label>
-        <label>Telefon eller e-post<input id="f-contact" maxlength="80" autocomplete="tel" required></label>
+        <label>E-post<input id="f-email" type="email" maxlength="80" autocomplete="email" inputmode="email" required></label>
+        <label>Telefon (valfritt)<input id="f-phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel"></label>
         <label>Upprepa<select id="f-rep"><option value="1">Bara denna gång</option><option value="4">Varje vecka, 4 veckor</option><option value="8">Varje vecka, 8 veckor</option><option value="12">Varje vecka, 12 veckor</option><option value="16">Varje vecka, 16 veckor</option></select></label>
         <label class="agree"><input type="checkbox" id="f-agree" required><span>Vi lämnar lokalen städad och i gott skick enligt <a href="#regler">reglerna för lokalen</a>.</span></label>
         <div class="hp" aria-hidden="true"><label>Lämna tomt<input id="f-web" tabindex="-1" autocomplete="off"></label></div>
@@ -295,22 +296,22 @@ $("#prev").onclick = () => step(-1);
 $("#next").onclick = () => step(1);
 $("#f-date").addEventListener("change", () => { const v = $("#f-date").value; if (v) { const s = $("#f-start").value, e = $("#f-end").value; fillTimes(v); if (s) $("#f-start").value = s; if (e) $("#f-end").value = e; } });
 
-try { const p = JSON.parse(localStorage.getItem("jfaKP") || "{}"); if (p.name) $("#f-name").value = p.name; if (p.contact) $("#f-contact").value = p.contact; window._team = p.team; } catch (e) {}
+try { const p = JSON.parse(localStorage.getItem("jfaKP") || "{}"); if (p.name) $("#f-name").value = p.name; if (p.email) $("#f-email").value = p.email; if (p.phone) $("#f-phone").value = p.phone; window._team = p.team; } catch (e) {}
 
 $("#f").addEventListener("submit", async ev => {
   ev.preventDefault();
   const err = $("#err"), ok = $("#ok"); err.hidden = true; ok.hidden = true;
-  const body = { date: $("#f-date").value, start: $("#f-start").value, end: $("#f-end").value, team: $("#f-team").value, purpose: $("#f-purpose").value, title: $("#f-title").value.trim(), name: $("#f-name").value.trim(), contact: $("#f-contact").value.trim(), repeat: $("#f-rep").value, website: $("#f-web").value };
+  const body = { date: $("#f-date").value, start: $("#f-start").value, end: $("#f-end").value, team: $("#f-team").value, purpose: $("#f-purpose").value, title: $("#f-title").value.trim(), name: $("#f-name").value.trim(), contact: [$("#f-email").value.trim(), $("#f-phone").value.trim()].filter(Boolean).join(" · "), email: $("#f-email").value.trim(), phone: $("#f-phone").value.trim(), repeat: $("#f-rep").value, website: $("#f-web").value };
   const say = m => { err.textContent = m; err.hidden = false; };
   if (!body.date || !body.start || !body.end) return say("Välj datum och tider.");
   if (mins(body.end) <= mins(body.start)) return say("Sluttiden måste vara efter starttiden.");
   if (!body.team) return say("Välj ditt lag.");
   if (!body.name) return say("Skriv ditt namn.");
-  if (!body.contact) return say("Skriv telefon eller e-post så att kansliet kan nå dig.");
+  if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(body.email)) return say("Skriv en giltig e-postadress. Dit skickar kansliet bekräftelsen.");
   if (!$("#f-agree").checked) return say("Bekräfta att ni lämnar lokalen städad och i gott skick.");
   const [ed, em] = earliest();
   if (body.date < ed || (body.date === ed && mins(body.start) < em)) return say("Boka minst två dygn i förväg. Behöver ni lokalen tidigare, kontakta kansliet.");
-  try { localStorage.setItem("jfaKP", JSON.stringify({ name: body.name, contact: body.contact, team: body.team })); } catch (e) {}
+  try { localStorage.setItem("jfaKP", JSON.stringify({ name: body.name, email: body.email, phone: body.phone, team: body.team })); } catch (e) {}
   $("#send").disabled = true; $("#send").textContent = "Skickar …";
   try {
     const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });

@@ -77,7 +77,7 @@ function doPost(e) {
     return json_({ ok: false, error: 'Fyll i datum och tider.' });
   if (!teams_().includes(team)) return json_({ ok: false, error: 'Välj ditt lag i listan.' });
   if (!name) return json_({ ok: false, error: 'Skriv ditt namn.' });
-  if (!contact) return json_({ ok: false, error: 'Skriv telefon eller e-post så att kansliet kan nå dig.' });
+  if (!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(contact)) return json_({ ok: false, error: 'Skriv en giltig e-postadress. Dit skickar kansliet bekräftelsen.' });
   const s = toMin(start), en = toMin(end);
   if (s % 15 || en % 15 || en <= s) return json_({ ok: false, error: 'Välj tider i kvartar, och en sluttid efter starttiden.' });
   const [lo, hi] = hoursFor(date);
