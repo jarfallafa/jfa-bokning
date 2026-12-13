@@ -1,6 +1,6 @@
 # jfa-bokning
 
-Järfälla Football Academy – sidor på GitHub Pages.
+Järfälla Football Academy – sidor på GitHub Pages, på adressen https://boka.jarfallafa.se (gamla jarfallafa.github.io/jfa-bokning-länkar leds vidare).
 
 - **JFA Admin** (möten, beslut, ansvar, dokument): https://jarfallafa.github.io/jfa-bokning/admin.html
   – visningsversion utan personuppgifter; uppgifter, lag, ledare, ekonomi och avtal finns bara i originalet: https://claude.ai/artifact/KWCvLADGwxVFmuDWEbxoHo
