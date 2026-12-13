@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JFA – Föreningen</title>
+<meta name="description" content="Järfälla Football Academy: kalender, möten, organisation, dokument och länkar för ledare och föräldrar.">
+<link rel="icon" href="jfa-logo.png">
+<style>
+:root{--gold2:#e9c86a;--ink:#142c26;--line:rgba(255,255,255,.22);--soft:#dbe9e1}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:linear-gradient(150deg,#052018 0%,#0B3D0B 55%,#123f2c 100%) fixed}
+a{color:#fff}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 56px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--gold2)}
+.brand img{width:52px;height:auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,6.5vw,62px);line-height:1;margin:22px 0 10px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--gold2)}
+.lead{font-size:17px;max-width:660px;color:var(--soft);margin:0 0 22px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px}
+nav.tabs a{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:650;font-size:14px}
+nav.tabs a[aria-current="page"]{background:var(--gold2);color:var(--ink);border-color:transparent}
+.card{background:rgba(5,32,24,.35);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:20px}
+h2{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}
+.sub{margin:0 0 16px;color:var(--soft);font-size:14px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:120px 1fr;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px}
+.row .when{font-variant-numeric:tabular-nums;color:var(--gold2);font-weight:700;font-size:14px}
+.row b{display:block}
+.row span{color:var(--soft);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.tile{display:block;border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none}
+.tile:hover{background:rgba(255,255,255,.07)}
+.tile b{display:block}
+.tile small{color:var(--soft)}
+.cat{margin:18px 0 8px;font-size:13px;font-weight:800;color:var(--gold2)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:22px}
+.person{border:1px solid var(--line);border-radius:12px;padding:12px}
+.person b{display:block}
+.person span{color:var(--soft);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:650;font-size:13px}
+.empty{color:var(--soft);font-size:14px;border:1px dashed var(--line);border-radius:10px;padding:14px}
+footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="jfa-logo.png" alt="Järfälla Football Academy">JÄRFÄLLA FOOTBALL ACADEMY</div>
+  <h1>JFA – <em>föreningen.</em></h1>
+  <p class="lead">Kalender, möten, organisation, dokument och länkar för ledare och föräldrar. Spelaruppgifter, avtal och ekonomi finns inte här.</p>
+  <nav class="tabs" aria-label="Avsnitt">
+    <a href="#kalender">Kalender</a><a href="#moten">Möten</a><a href="#organisation">Organisation</a><a href="#dokument">Dokument</a><a href="#lankar">Länkar</a>
+  </nav>
+  <section class="card" id="view" aria-live="polite"></section>
+</main>
+<footer>Järfälla Football Academy · uppdaterad __STAMP__ · <a href="kansli.html">Boka kansliet</a> · <a href="mailto:info@jarfallafa.se">info@jarfallafa.se</a></footer>
+<script>
+{
+const D = __DATA__;
+const API = "__API__";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const pad = n => String(n).padStart(2, "0");
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const fmt = s => { const [y, m, d] = s.split("-").map(Number); const t = new Date(y, m - 1, d).toLocaleDateString("sv-SE", { weekday: "short", day: "numeric", month: "short" }); return t.charAt(0).toUpperCase() + t.slice(1); };
+let kansli = null;
+const LINKS = [
+  ["Boka kansliet", "kansli.html", "Lediga tider och förfrågan, utan inloggning"],
+  ["Träningstider vinter 2026/27", "traningstider.html", "Alla lags träningstider"],
+  ["Lagbudget 2027", "lagbudget-2027.html", "För lagledare och lagkassörer"],
+  ["Kappa matchkläder 2027", "kappa-matchklader-2027.html", "Beställning per lag"],
+  ["Serieanmälan 2027", "serieanmalan-2027.html", "Barnlag P2015–P2019"],
+  ["Årshjul", "arshjul.html", "Föreningens år, styrelse och sport"],
+  ["Spelaravtal (Jotform)", "https://form.jotform.com/263072418887063", "Fylls i av vårdnadshavare"],
+  ["Samtycke (Jotform)", "https://form.jotform.com/262795066340057", "Fylls i av vårdnadshavare"],
+  ["Driftstatus", "status.html", "Fungerar alla sidor och formulär?"]
+];
+function vKalender() {
+  const t = today();
+  const items = D.meetings.filter(m => m.date >= t).map(m => ({ date: m.date, time: m.time, title: m.title, place: m.place }));
+  if (kansli) for (const b of kansli) if (b.status === "bokad" && b.date >= t) items.push({ date: b.date, time: b.start + "–" + b.end, title: "Kansliet: " + b.team + (b.purpose && b.purpose !== "Annat" ? " (" + b.purpose.toLowerCase() + ")" : ""), place: "Kansliet, Mäldgatan 14" });
+  items.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  return "<h2>Kalender</h2><p class='sub'>Kommande möten och bokningar av kansliet." + (kansli ? "" : " Hämtar kansliets bokningar …") + "</p>" +
+    (items.length ? "<ul class='list'>" + items.map(i => "<li class='row'><div class='when'>" + esc(fmt(i.date)) + (i.time ? "<br>" + esc(i.time) : "") + "</div><div><b>" + esc(i.title) + "</b><span>" + esc(i.place || "") + "</span></div></li>").join("") + "</ul>" : "<p class='empty'>Inget inplanerat just nu.</p>");
+}
+function vMoten() {
+  const t = today(), up = D.meetings.filter(m => m.date >= t).sort((a, b) => a.date.localeCompare(b.date)), past = D.meetings.filter(m => m.date < t).sort((a, b) => b.date.localeCompare(a.date));
+  const li = m => "<li class='row'><div class='when'>" + esc(fmt(m.date)) + (m.time ? "<br>" + esc(m.time) : "") + "</div><div><b>" + esc(m.title) + "</b><span>" + esc(m.place || "") + "</span></div></li>";
+  return "<h2>Möten</h2><p class='sub'>Föräldramöten och sportmöten.</p>" +
+    (up.length ? "<ul class='list'>" + up.map(li).join("") + "</ul>" : "<p class='empty'>Inga kommande möten.</p>") +
+    (past.length ? "<p class='cat'>Genomförda</p><ul class='list'>" + past.map(li).join("") + "</ul>" : "");
+}
+function vOrganisation() {
+  const board = D.board.map(p => "<div class='person'><b>" + esc(p.name) + "</b><span>" + esc(p.role) + "</span></div>").join("");
+  const rows = a => D.roles.filter(r => r.area === a).map(r => "<tr><td>" + esc(r.process) + "</td><td>" + esc(r.owner || "–") + "</td></tr>").join("");
+  return "<h2>Organisation</h2><p class='sub'>Styrelsen och vem som ansvarar för vad.</p><p class='cat'>Styrelsen</p><div class='board'>" + board + "</div>" +
+    "<p class='cat'>Sport – vem gör vad</p><table><thead><tr><th>Område</th><th>Ansvarig</th></tr></thead><tbody>" + rows("Sport") + "</tbody></table>" +
+    "<p class='cat'>Föreningen – vem gör vad</p><table><thead><tr><th>Område</th><th>Ansvarig</th></tr></thead><tbody>" + rows("Styrelse") + "</tbody></table>";
+}
+function vDokument() {
+  const cats = [...new Set(D.docs.map(d => d.cat || "Övrigt"))];
+  return "<h2>Dokument</h2><p class='sub'>Planer, mallar och material för ledare och föräldrar. Vissa filer kräver att du har fått tillgång i Drive.</p>" +
+    cats.map(c => "<p class='cat'>" + esc(c) + "</p><div class='grid'>" + D.docs.filter(d => (d.cat || "Övrigt") === c).map(d => "<a class='tile' href='" + esc(d.url) + "' target='_blank' rel='noopener'><b>" + esc(d.title) + "</b></a>").join("") + "</div>").join("");
+}
+function vLankar() {
+  return "<h2>Länkar</h2><p class='sub'>Sidor och formulär som alla kan använda.</p><div class='grid'>" +
+    LINKS.map(([t, u, s]) => "<a class='tile' href='" + esc(u) + "'" + (u.startsWith("http") ? " target='_blank' rel='noopener'" : "") + "><b>" + esc(t) + "</b><small>" + esc(s) + "</small></a>").join("") + "</div>";
+}
+const V = { kalender: vKalender, moten: vMoten, organisation: vOrganisation, dokument: vDokument, lankar: vLankar };
+function route() {
+  const h = location.hash.slice(1), r = V[h] ? h : "kalender";
+  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + r ? "page" : "false"));
+  $("#view").innerHTML = V[r]();
+}
+window.addEventListener("hashchange", route);
+route();
+fetch(API + "?from=" + today() + "&to=2099-12-31").then(r => r.json()).then(j => { kansli = j.bookings || []; route(); }).catch(() => { kansli = []; route(); });
+}
+</script>
+</body>
+</html>

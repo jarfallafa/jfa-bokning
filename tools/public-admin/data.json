@@ -1,0 +1,326 @@
+{
+ "meetings": [
+  {
+   "id": "fm-p2013a-2026-12-13",
+   "title": "Föräldramöte P2013A",
+   "date": "2026-12-13",
+   "time": "18:00",
+   "place": "Kansliet, Mäldgatan 14",
+   "type": "Sport"
+  },
+  {
+   "id": "fm-p2013u-2026-12-15",
+   "title": "Föräldramöte P2013U",
+   "date": "2026-12-15",
+   "time": "18:00",
+   "place": "Kansliet, Mäldgatan 14",
+   "type": "Sport"
+  },
+  {
+   "id": "lok-2026-12-08",
+   "title": "Möte med kommunens lokalbokning – planfrågor",
+   "date": "2026-12-08",
+   "time": "",
+   "place": "",
+   "type": "Sport"
+  }
+ ],
+ "docs": [
+  {
+   "id": "d-driftstatus",
+   "title": "Driftstatus – alla JFA-sidor, formulär och appar",
+   "cat": "IT & system",
+   "url": "https://boka.jarfallafa.se/status.html"
+  },
+  {
+   "id": "d-laroplaner-2027",
+   "title": "Läroplaner 8–19 år 2027 – ålderskort (Drive)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/drive/folders/1zp9IVECOiLdwjLF8cLWgHq-Ub51so2NC"
+  },
+  {
+   "id": "d-serieanmalan-2027-barn",
+   "title": "Serieanmälan 2027 – formulär för barnlag P2015–P2019",
+   "cat": "Mallar & formulär",
+   "url": "https://boka.jarfallafa.se/serieanmalan-2027.html"
+  },
+  {
+   "id": "d-spelarutbildning-2027-mapp",
+   "title": "JFA Spelarutbildning 2027 (Drive)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/drive/folders/16ygTTTHkA3XMROBrQDTmlNIsh8cwqIj5"
+  },
+  {
+   "id": "d-spelarutbildningsplan-2025",
+   "title": "Spelarutbildningsplan 2027 (PDF)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/file/d/1jXExjW-Qdka0baeFLac7zVce9bYKq99r/view"
+  },
+  {
+   "id": "d06",
+   "title": "Lagbudget 2027 – för lagledare",
+   "cat": "Sport",
+   "url": "https://boka.jarfallafa.se/lagbudget-2027.html"
+  },
+  {
+   "id": "d07",
+   "title": "Träningstider vinter 2026/27",
+   "cat": "Sport",
+   "url": "https://boka.jarfallafa.se/traningstider.html"
+  },
+  {
+   "id": "d08",
+   "title": "JFA Provspel (Drive)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/drive/folders/1VWfsg-4pGOcbTLjRweIjJgMYb34kdubi"
+  },
+  {
+   "id": "d09",
+   "title": "JFA Modellen och läroplaner (Drive)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/drive/folders/1zUJoI82t_8mqsqQLRJyfCTVezsDjOs_K"
+  },
+  {
+   "id": "d10",
+   "title": "Kvalitetsklubb x JFA (Drive)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/drive/folders/1AOyLQ32JPJ3xcFiEmHgm_aVz5gt0mL3q"
+  },
+  {
+   "id": "d11",
+   "title": "Presentationer möten (Drive)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/drive/folders/1Ma6LixeO4GUD-l30AEdAs8Wnzpjw094h"
+  },
+  {
+   "id": "d16",
+   "title": "JFA Formulär 2027 (Drive)",
+   "cat": "Mallar & formulär",
+   "url": "https://drive.google.com/drive/folders/1zHWNjQtGGr_Gw5MAC9OUPXbR4M56lgGd"
+  },
+  {
+   "id": "d17",
+   "title": "JFA Kappa (Drive)",
+   "cat": "Mallar & formulär",
+   "url": "https://drive.google.com/drive/folders/1OSdgAHtvIUqmhKhXQFpdLONk46BNQRgj"
+  },
+  {
+   "id": "d19",
+   "title": "Årshjulet – visningsversion",
+   "cat": "Verktyg & sidor",
+   "url": "https://boka.jarfallafa.se/arshjul.html"
+  },
+  {
+   "id": "d20",
+   "title": "JFA i Drive (huvudmapp)",
+   "cat": "Verktyg & sidor",
+   "url": "https://drive.google.com/drive/folders/1HZaHXuMe5o1Wt6v3IdGf4eG7vuyk-wh6"
+  },
+  {
+   "id": "d23",
+   "title": "Domarverksamhet – Årsplan 2027 (PDF)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/file/d/16-s_KuPYKHxF0-S8fJcS3yvyjcofZV-3/view"
+  },
+  {
+   "id": "d26",
+   "title": "Ramverk för lagens Instagram (PDF)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/file/d/1Y1r_qhxaEXrUpJSDOpIdAxm2Qq9h4WL1/view"
+  },
+  {
+   "id": "d27",
+   "title": "Kappa matchkläder 2027 – beställningsformulär för lagledare",
+   "cat": "Sport",
+   "url": "https://boka.jarfallafa.se/kappa-matchklader-2027.html"
+  },
+  {
+   "id": "d28",
+   "title": "Klädprofil Flickakademin 2027–2028 – träning + match (PDF)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/file/d/1pXe2SPabB2_iWjhdNYepn7CjOA6PQ8CM/view"
+  },
+  {
+   "id": "d30",
+   "title": "Klädprofil Pojkakademin U8–U12 2027–2028 – träning + match (PDF)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/file/d/1KULdjn--z8cNtxEu68pdeplqlIUwI-GS/view"
+  },
+  {
+   "id": "d31",
+   "title": "Klädprofil Pojkakademin P2011–P2014 2027–2028 – träning + match (PDF)",
+   "cat": "Sport",
+   "url": "https://drive.google.com/file/d/1OR4CuJ6U7iKC39HcYcfddML03tP0VZI5/view"
+  }
+ ],
+ "roles": [
+  {
+   "id": "r01",
+   "area": "Styrelse",
+   "process": "LOK-stöd och kommunalt aktivitetsstöd",
+   "owner": ""
+  },
+  {
+   "id": "r02",
+   "area": "Styrelse",
+   "process": "Fakturering av akademi- och medlemsavgifter",
+   "owner": ""
+  },
+  {
+   "id": "r03",
+   "area": "Styrelse",
+   "process": "Attest av utlägg (Digitala lagkassan)",
+   "owner": "Felipe Toro"
+  },
+  {
+   "id": "r04",
+   "area": "Styrelse",
+   "process": "Digitala lagkassor",
+   "owner": "Extern redovisningskonsult"
+  },
+  {
+   "id": "r05",
+   "area": "Styrelse",
+   "process": "Huvudsponsorer",
+   "owner": ""
+  },
+  {
+   "id": "r06",
+   "area": "Styrelse",
+   "process": "Klädleverantör Kappa",
+   "owner": ""
+  },
+  {
+   "id": "r07",
+   "area": "Sport",
+   "process": "Bokning av träningstider",
+   "owner": "Ricky"
+  },
+  {
+   "id": "r08",
+   "area": "Sport",
+   "process": "Kommunens bokningssystem",
+   "owner": "Felipe Toro"
+  },
+  {
+   "id": "r09",
+   "area": "Sport",
+   "process": "Provspel",
+   "owner": "Mogge"
+  },
+  {
+   "id": "r10",
+   "area": "Sport",
+   "process": "Avtal och samtycke (Jotform)",
+   "owner": "Mogge"
+  },
+  {
+   "id": "r11",
+   "area": "Sport",
+   "process": "Månadsnyhetsbrev",
+   "owner": "Mogge"
+  },
+  {
+   "id": "r12",
+   "area": "Sport",
+   "process": "Flickakademin",
+   "owner": "Linda Tolonen"
+  },
+  {
+   "id": "r13",
+   "area": "Sport",
+   "process": "Fotbollsutvecklare pojk",
+   "owner": ""
+  },
+  {
+   "id": "r14",
+   "area": "Sport",
+   "process": "JFA GOAT Awards 12/12",
+   "owner": "Linda Tolonen"
+  },
+  {
+   "id": "r15",
+   "area": "Sport",
+   "process": "JFA Trophy 2027",
+   "owner": ""
+  },
+  {
+   "id": "r16",
+   "area": "Sport",
+   "process": "Ledarutdrag ur belastningsregistret",
+   "owner": ""
+  },
+  {
+   "id": "r17",
+   "area": "Sport",
+   "process": "Externa och internationella rotationer",
+   "owner": "Klubbchef (Mogge)"
+  },
+  {
+   "id": "r18",
+   "area": "Sport",
+   "process": "Interna rotationer mellan JFA-lag",
+   "owner": "Akademichef (Felipe Toro)"
+  },
+  {
+   "id": "r19",
+   "area": "Sport",
+   "process": "JFA Elite Prep (Skills Academy)",
+   "owner": "Yousef Nur"
+  },
+  {
+   "id": "r20",
+   "area": "Sport",
+   "process": "Domarverksamhet (utbildning, tillsättning, handledning)",
+   "owner": "Emin Zubcevic"
+  },
+  {
+   "id": "r21",
+   "area": "Sport",
+   "process": "Scouting, provspel och nya spelare som söker sig till JFA",
+   "owner": "Scoutingavdelningen"
+  }
+ ],
+ "board": [
+  {
+   "name": "Martin Stieberth",
+   "role": "Ordförande"
+  },
+  {
+   "name": "Felipe Toro",
+   "role": "Kassör"
+  },
+  {
+   "name": "Ali Abdelsaid",
+   "role": "Ledamot"
+  },
+  {
+   "name": "Jim Tore Bakerød",
+   "role": "Ledamot"
+  },
+  {
+   "name": "Linda Tolonen",
+   "role": "Ledamot"
+  },
+  {
+   "name": "Sanela Nordström",
+   "role": "Ledamot"
+  },
+  {
+   "name": "Thomas Gawron",
+   "role": "Ledamot"
+  },
+  {
+   "name": "Mattias Nordström",
+   "role": "Suppleant"
+  },
+  {
+   "name": "Mulugeta Gerzgher",
+   "role": "Suppleant"
+  },
+  {
+   "name": "Mogge Al-Saaid",
+   "role": "Adjungerad (klubbchef)"
+  }
+ ]
+}

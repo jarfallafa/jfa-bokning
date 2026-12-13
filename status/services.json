@@ -3,14 +3,14 @@
     {"name": "Webbplats", "services": [
       {"id": "web", "name": "www.jarfallafa.se", "url": "https://www.jarfallafa.se/", "info": "Föreningens webbplats"}
     ]},
-    {"name": "JFA-sidor (GitHub)", "services": [
-      {"id": "admin", "name": "JFA Admin (publik)", "url": "https://jarfallafa.github.io/jfa-bokning/admin.html", "info": "Möten, beslut, ansvar och dokument"},
-      {"id": "dashboard", "name": "JFA Dashboard", "url": "https://jarfallafa.github.io/jfa-bokning/dashboard.html"},
-      {"id": "arshjul", "name": "Årshjul", "url": "https://jarfallafa.github.io/jfa-bokning/arshjul.html"},
-      {"id": "traningstider", "name": "Träningstider", "url": "https://jarfallafa.github.io/jfa-bokning/traningstider.html"},
-      {"id": "serie", "name": "Serieanmälan 2027", "url": "https://jarfallafa.github.io/jfa-bokning/serieanmalan-2027.html"},
-      {"id": "kansli", "name": "Kansliet", "url": "https://jarfallafa.github.io/jfa-bokning/kansli.html"},
-      {"id": "bokning", "name": "Bokningsformulär inomhustider", "url": "https://jarfallafa.github.io/jfa-bokning/index.html"}
+    {"name": "JFA-sidor (boka.jarfallafa.se)", "services": [
+      {"id": "admin", "name": "JFA – Föreningen (öppen)", "url": "https://boka.jarfallafa.se/admin.html", "info": "Kalender, möten, organisation, dokument och länkar"},
+      {"id": "dashboard", "name": "JFA Dashboard", "url": "https://boka.jarfallafa.se/dashboard.html"},
+      {"id": "arshjul", "name": "Årshjul", "url": "https://boka.jarfallafa.se/arshjul.html"},
+      {"id": "traningstider", "name": "Träningstider", "url": "https://boka.jarfallafa.se/traningstider.html"},
+      {"id": "serie", "name": "Serieanmälan 2027", "url": "https://boka.jarfallafa.se/serieanmalan-2027.html"},
+      {"id": "kansli", "name": "Kansliet", "url": "https://boka.jarfallafa.se/kansli.html"},
+      {"id": "bokning", "name": "Bokningsformulär inomhustider", "url": "https://boka.jarfallafa.se/index.html"}
     ]},
     {"name": "Formulär (Jotform)", "services": [
       {"id": "jf-serie", "name": "Serieanmälan – formulär", "url": "https://form.jotform.com/263372250270046"},
@@ -23,7 +23,7 @@
     {"name": "Externa tjänster vi är beroende av", "services": [
       {"id": "360", "name": "360Player", "url": "https://app.360player.com/"},
       {"id": "jotform", "name": "Jotform", "url": "https://www.jotform.com/"},
-      {"id": "github", "name": "GitHub Pages", "url": "https://jarfallafa.github.io/jfa-bokning/jfa-logo.png"}
+      {"id": "github", "name": "GitHub Pages", "url": "https://boka.jarfallafa.se/jfa-logo.png"}
     ]}
   ]
 }

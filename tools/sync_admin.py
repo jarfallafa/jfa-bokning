@@ -1,3 +1,4 @@
+"""UTGÅNGEN – ersatt av tools/public-admin/build.py (13/12 2026). Källan DnsdTEX finns inte längre."""
 """Bygger admin.html (visningsversion för GitHub Pages) från claude.ai-artefakten JFA Admin.
 
 Användning: python3 tools/sync_admin.py <artefaktens-index.html> <logo.png> <admin-public.json> <artefaktens-version>
