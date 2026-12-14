@@ -90,6 +90,11 @@ select option{color:var(--ink)}
 .house ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .house li{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;color:var(--soft)}
 .house li b{display:block;color:#fff;font-size:15px;margin-bottom:2px}
+.more{font-size:14px}
+.more summary{cursor:pointer;font-weight:650;color:var(--gold2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips label{display:flex;align-items:center;gap:6px;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.chips input{width:18px;height:18px;accent-color:#e9c86a}
 .hint{font-weight:400;font-size:12.5px;color:var(--soft)}
 .agree{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px}
 .agree input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#e9c86a}
@@ -164,6 +169,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
           <label>Till<select id="f-end" required></select></label>
         </div>
         <label>Lag<select id="f-team" required><option value="">Välj lag</option></select><span class="hint">Välj ert eget lag, även för t.ex. utbildningar. ”Kansliet” är bara för kansliets egna bokningar.</span></label>
+        <details class="more" id="f-more"><summary>Fler lag med? (valfritt)</summary><div class="chips" id="f-extra"></div></details>
         <label>Ändamål<select id="f-purpose"><option>Föräldramöte</option><option>Teori</option><option>Lagmöte</option><option>Avslutning</option><option>Styrelsemöte</option><option selected>Annat</option></select></label>
         <label><span id="f-title-l">Vad är det?</span><input id="f-title" maxlength="80" placeholder="Till exempel domarutbildning" required><span class="hint">Syns i kalendern.</span></label>
         <label>Ditt namn<input id="f-name" maxlength="60" autocomplete="name" required></label>
@@ -305,6 +311,9 @@ $("#f-date").addEventListener("change", () => { const v = $("#f-date").value; if
 
 try { const p = JSON.parse(localStorage.getItem("jfaKP") || "{}"); if (p.name) $("#f-name").value = p.name; if (p.email) $("#f-email").value = p.email; if (p.phone) $("#f-phone").value = p.phone; window._team = p.team; } catch (e) {}
 
+let TEAMS_ALL = [];
+function renderExtra() { const main = $("#f-team").value, box = $("#f-extra"), on = new Set([...box.querySelectorAll("input:checked")].map(i => i.value)); box.innerHTML = TEAMS_ALL.filter(t => t !== main && t !== "Kansliet").map(t => '<label><input type="checkbox" value="' + esc(t) + '"' + (on.has(t) ? " checked" : "") + ">" + esc(t) + "</label>").join("") || '<span class="hint">Välj först ert lag ovan.</span>'; }
+$("#f-team").addEventListener("change", renderExtra);
 function syncTitle() { const annat = $("#f-purpose").value === "Annat", t = $("#f-title"); t.required = annat; $("#f-title-l").textContent = annat ? "Vad är det?" : "Rubrik (valfritt)"; t.placeholder = annat ? "Till exempel domarutbildning" : "Till exempel föräldramöte inför våren"; }
 $("#f-purpose").addEventListener("change", syncTitle); syncTitle();
 
@@ -313,8 +322,10 @@ $("#f").addEventListener("submit", async ev => {
   const err = $("#err"), ok = $("#ok"); err.hidden = true; ok.hidden = true;
   const body = { date: $("#f-date").value, start: $("#f-start").value, end: $("#f-end").value, team: $("#f-team").value, purpose: $("#f-purpose").value, title: $("#f-title").value.trim(), name: $("#f-name").value.trim(), contact: [$("#f-email").value.trim(), $("#f-phone").value.trim()].filter(Boolean).join(" · "), email: $("#f-email").value.trim(), phone: $("#f-phone").value.trim(), repeat: $("#f-rep").value, website: $("#f-web").value };
   const say = m => { err.textContent = m; err.hidden = false; };
+  const extra = [...document.querySelectorAll("#f-extra input:checked")].map(i => i.value);
+  if (extra.length && body.team) { body.title = [body.team, ...extra].join(" + ") + (body.title ? ": " + body.title : ""); if (body.title.length > 80) return say("För lång text med alla lag. Korta ner ”Vad är det?” eller välj färre lag."); }
   if (!body.date || !body.start || !body.end) return say("Välj datum och tider.");
-  if (body.purpose === "Annat" && !body.title) return say("Skriv vad bokningen gäller.");
+  if (body.purpose === "Annat" && !$("#f-title").value.trim()) return say("Skriv vad bokningen gäller.");
   if (mins(body.end) <= mins(body.start)) return say("Sluttiden måste vara efter starttiden.");
   if (!body.team) return say("Välj ditt lag.");
   if (!body.name) return say("Skriv ditt namn.");
@@ -330,7 +341,7 @@ $("#f").addEventListener("submit", async ev => {
     if (!j.ok) say(j.error || "Det gick inte att skicka. Försök igen.");
     else {
       ok.textContent = "Förfrågan är skickad för " + j.created.length + (j.created.length === 1 ? " dag" : " dagar") + ". Kansliet hör av sig med en bekräftelse." + (j.skipped && j.skipped.length ? " Upptagna datum som hoppades över: " + j.skipped.join(", ") + "." : "");
-      ok.hidden = false; $("#f-title").value = ""; $("#f-rep").value = "1"; $("#f-agree").checked = false;
+      ok.hidden = false; $("#f-title").value = ""; $("#f-rep").value = "1"; $("#f-agree").checked = false; $("#f-extra").querySelectorAll("input").forEach(i => i.checked = false); $("#f-more").open = false;
       await load();
     }
   } catch (e) { say("Det gick inte att nå bokningen just nu. Försök igen om en stund."); }
@@ -345,6 +356,7 @@ async function load() {
     const sel = $("#f-team"), keep = sel.value || window._team || "";
     sel.innerHTML = '<option value="">Välj lag</option>' + (j.teams || []).map(t => '<option>' + esc(t) + "</option>").join("");
     if (keep) sel.value = keep;
+    TEAMS_ALL = j.teams || []; renderExtra();
     $("#status").hidden = true; loaded = true;
   } catch (e) {
     $("#status").textContent = "Kalendern kunde inte hämtas just nu. Ladda om sidan om en stund.";
