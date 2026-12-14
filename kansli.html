@@ -90,6 +90,7 @@ select option{color:var(--ink)}
 .house ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .house li{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;color:var(--soft)}
 .house li b{display:block;color:#fff;font-size:15px;margin-bottom:2px}
+.hint{font-weight:400;font-size:12.5px;color:var(--soft)}
 .agree{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px}
 .agree input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#e9c86a}
 footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
@@ -162,9 +163,9 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
           <label>Från<select id="f-start" required></select></label>
           <label>Till<select id="f-end" required></select></label>
         </div>
-        <label>Lag<select id="f-team" required><option value="">Välj lag</option></select></label>
+        <label>Lag<select id="f-team" required><option value="">Välj lag</option></select><span class="hint">Välj ert eget lag, även för t.ex. utbildningar. ”Kansliet” är bara för kansliets egna bokningar.</span></label>
         <label>Ändamål<select id="f-purpose"><option>Föräldramöte</option><option>Teori</option><option>Lagmöte</option><option>Avslutning</option><option>Styrelsemöte</option><option selected>Annat</option></select></label>
-        <label>Rubrik (valfritt)<input id="f-title" maxlength="80" placeholder="Till exempel föräldramöte inför våren"></label>
+        <label><span id="f-title-l">Vad är det?</span><input id="f-title" maxlength="80" placeholder="Till exempel domarutbildning" required><span class="hint">Syns i kalendern.</span></label>
         <label>Ditt namn<input id="f-name" maxlength="60" autocomplete="name" required></label>
         <label>E-post<input id="f-email" type="email" maxlength="80" autocomplete="email" inputmode="email" required></label>
         <label>Telefon (valfritt)<input id="f-phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel"></label>
@@ -304,12 +305,16 @@ $("#f-date").addEventListener("change", () => { const v = $("#f-date").value; if
 
 try { const p = JSON.parse(localStorage.getItem("jfaKP") || "{}"); if (p.name) $("#f-name").value = p.name; if (p.email) $("#f-email").value = p.email; if (p.phone) $("#f-phone").value = p.phone; window._team = p.team; } catch (e) {}
 
+function syncTitle() { const annat = $("#f-purpose").value === "Annat", t = $("#f-title"); t.required = annat; $("#f-title-l").textContent = annat ? "Vad är det?" : "Rubrik (valfritt)"; t.placeholder = annat ? "Till exempel domarutbildning" : "Till exempel föräldramöte inför våren"; }
+$("#f-purpose").addEventListener("change", syncTitle); syncTitle();
+
 $("#f").addEventListener("submit", async ev => {
   ev.preventDefault();
   const err = $("#err"), ok = $("#ok"); err.hidden = true; ok.hidden = true;
   const body = { date: $("#f-date").value, start: $("#f-start").value, end: $("#f-end").value, team: $("#f-team").value, purpose: $("#f-purpose").value, title: $("#f-title").value.trim(), name: $("#f-name").value.trim(), contact: [$("#f-email").value.trim(), $("#f-phone").value.trim()].filter(Boolean).join(" · "), email: $("#f-email").value.trim(), phone: $("#f-phone").value.trim(), repeat: $("#f-rep").value, website: $("#f-web").value };
   const say = m => { err.textContent = m; err.hidden = false; };
   if (!body.date || !body.start || !body.end) return say("Välj datum och tider.");
+  if (body.purpose === "Annat" && !body.title) return say("Skriv vad bokningen gäller.");
   if (mins(body.end) <= mins(body.start)) return say("Sluttiden måste vara efter starttiden.");
   if (!body.team) return say("Välj ditt lag.");
   if (!body.name) return say("Skriv ditt namn.");
