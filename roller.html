@@ -22,6 +22,14 @@ a.card:hover,a.card:focus-visible{outline:3px solid #D4B456;outline-offset:2px}
 li.soon{border:2px dashed rgba(255,255,255,.45);border-radius:14px;padding:14px 20px;color:rgba(255,255,255,.85)}
 li.soon .t{font-size:17px}li.soon .d{color:#D4B456;font-size:14px}
 footer{margin-top:40px;font-size:14px;color:rgba(255,255,255,.7)}
+.lock{margin-top:40px;border:2px solid #B9983A;border-radius:16px;padding:20px}
+.lock h2{margin:0 0 6px}.lock p{color:rgba(255,255,255,.85);font-size:15px}
+.lock form{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.lock input{flex:1 1 200px;font:600 17px Inter,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;min-height:46px;padding:0 14px;border-radius:12px;border:0}
+.lock button{min-height:46px;padding:0 20px;border-radius:12px;border:0;background:#B9983A;color:#0B3D0B;font:800 16px Inter,Arial,sans-serif;cursor:pointer}
+.lock button:focus-visible,.lock input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#msg{margin-top:10px;color:#D4B456;font-weight:600;min-height:1.5em}
+#intern h2{margin-top:30px}
 </style>
 </head>
 <body>
@@ -36,7 +44,32 @@ footer{margin-top:40px;font-size:14px;color:rgba(255,255,255,.7)}
 <li><a class="card" href="roller/Sponsoransvarig.pdf"><div><div class="t">Lagsponsoransvarig</div><div class="d">Lagets egna sponsorer, i linje med JFA:s partneravtal</div></div><span class="pdf">PDF</span></a></li>
 <li><a class="card" href="roller/Sociala-medier-ansvarig.pdf"><div><div class="t">Sociala medier-ansvarig</div><div class="d">Lagets Instagram enligt JFA:s riktlinjer</div></div><span class="pdf">PDF</span></a></li>
 </ul>
+<section class="lock" id="las">
+<h2>Interna rollbeskrivningar</h2>
+<p>Sporten och styrelsen. Skriv in koden för att öppna dokumenten.</p>
+<form id="f"><input id="kod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" aria-label="Kod"><button>Öppna</button></form>
+<div id="msg" role="status"></div>
+</section>
+<div id="intern" hidden></div>
 <footer>Frågor om rollerna: info@jarfallafa.se</footer>
 </div>
+<script>{
+const $=id=>document.getElementById(id),te=new TextEncoder(),B='roller/intern/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function bin(n){const r=await fetch(B+n,{cache:'no-store'});if(!r.ok)throw Error('fil');return new Uint8Array(await r.arrayBuffer())}
+async function dec(k,u){return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))}
+$('f').addEventListener('submit',async ev=>{ev.preventDefault();const m=$('msg');m.textContent='Kontrollerar …';
+ try{const meta=await (await fetch(B+'meta.json',{cache:'no-store'})).json();
+  const salt=new Uint8Array(meta.salt.match(/../g).map(x=>parseInt(x,16)));
+  const base=await crypto.subtle.importKey('raw',te.encode($('kod').value.trim().toUpperCase()),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:meta.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  let idx;try{idx=JSON.parse(new TextDecoder().decode(await dec(k,await bin('index.bin'))))}catch(e){m.textContent='Fel kod. Försök igen.';return}
+  const card=(d,i)=>`<li><a class="card" id="c${i}" target="_blank" rel="noopener"><div><div class="t">${esc(d.t)}</div><div class="d">${esc(d.d)}</div></div><span class="pdf" id="s${i}">Öppnar …</span></a></li>`;
+  const grp=(h,g)=>`<h2>${h}</h2><ul>`+idx.map((d,i)=>d.g==g?card(d,i):'').join('')+'</ul>';
+  $('intern').innerHTML=grp('Sporten','sport')+grp('Styrelsen','board');$('intern').hidden=false;$('las').hidden=true;
+  idx.forEach(async(d,i)=>{try{const u=URL.createObjectURL(new Blob([await dec(k,await bin(d.n))],{type:'application/pdf'}));const a=$('c'+i);a.href=u;a.download=d.f;a.removeAttribute('download');$('s'+i).textContent='PDF'}catch(e){$('s'+i).textContent='Fel'}});
+ }catch(e){m.textContent='Något gick fel. Ladda om sidan och försök igen.'}
+});
+}</script>
 </body>
 </html>
