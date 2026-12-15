@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0B3D0B">
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JFA">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JFA</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0B3D0B;color:#fff;font-family:Inter,"Helvetica Neue",Arial,sans-serif;line-height:1.45;min-height:100vh;
+  padding:calc(24px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;gap:16px;align-items:center;padding-bottom:18px;border-bottom:3px solid #B9983A}
+header img{width:58px;height:auto}
+h1{font-size:28px;font-weight:800;line-height:1.1}
+.sub{color:#D4B456;font-weight:600;font-size:15px;margin-top:2px}
+h2{color:#D4B456;font-size:15px;font-weight:700;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+a.tile{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:118px;background:#fff;color:#0B3D0B;
+  text-decoration:none;border-radius:18px;padding:16px}
+a.tile:focus-visible,a.tile:hover{outline:3px solid #D4B456;outline-offset:2px}
+a.tile.main{grid-column:1/-1;background:#B9983A;color:#0B3D0B;min-height:104px}
+.ico{font-size:26px;line-height:1}
+.t{font-weight:800;font-size:17px;line-height:1.2}
+.d{font-size:13px;color:#3d5a3d;margin-top:2px}
+a.main .d{color:#1f2a10}
+.install{margin-top:28px;background:rgba(0,0,0,.25);border-left:5px solid #B9983A;border-radius:12px;padding:16px 18px;font-size:14px}
+.install b{color:#D4B456}
+.install.hide{display:none}
+footer{margin-top:28px;font-size:13px;color:rgba(255,255,255,.7)}
+@media (min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="jfa-logo.png" alt=""><div><h1>JFA</h1><div class="sub">Järfälla Football Academy · för ledare</div></div></header>
+
+<h2>Boka och planera</h2>
+<div class="grid">
+<a class="tile main" href="kansli.html"><span class="ico">🔑</span><div><div class="t">Boka kansliet</div><div class="d">Mäldgatan 14 · se lediga tider och skicka en förfrågan</div></div></a>
+<a class="tile" href="admin.html"><span class="ico">🏟️</span><div><div class="t">Föreningen</div><div class="d">Kalender, möten, organisation, dokument</div></div></a>
+<a class="tile" href="arshjul.html"><span class="ico">🗓️</span><div><div class="t">Årshjul</div><div class="d">Året i JFA</div></div></a>
+</div>
+
+<h2>Laget</h2>
+<div class="grid">
+<a class="tile" href="roller.html"><span class="ico">🧩</span><div><div class="t">Roller i laget</div><div class="d">Lagledare, kassör, café, sponsor, media</div></div></a>
+<a class="tile" href="lagbudget-2027.html"><span class="ico">💰</span><div><div class="t">Lagbudget 2027</div><div class="d">Mall och kalkyl</div></div></a>
+<a class="tile" href="kappa-matchklader-2027.html"><span class="ico">👕</span><div><div class="t">Kappa matchkläder</div><div class="d">Beställning 2027</div></div></a>
+<a class="tile" href="serieanmalan-2027.html"><span class="ico">🏆</span><div><div class="t">Serieanmälan 2027</div><div class="d">Lag och serier</div></div></a>
+<a class="tile" href="status.html"><span class="ico">🟢</span><div><div class="t">Driftstatus</div><div class="d">Fungerar allt?</div></div></a>
+</div>
+
+<div class="install" id="install">
+<b>Lägg JFA på hemskärmen</b><br>
+iPhone: tryck på dela-knappen i Safari och välj <b>Lägg till på hemskärmen</b>.<br>
+Android: tryck på menyn ⋮ i Chrome och välj <b>Installera app</b>.
+</div>
+<footer>Kallelser, chatt och närvaro finns som vanligt i 360Player. Frågor: info@jarfallafa.se</footer>
+</div>
+<script>
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.getElementById('install').classList.add('hide');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body>
+</html>
