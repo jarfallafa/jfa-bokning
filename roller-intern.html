@@ -17,7 +17,7 @@ header{display:flex;gap:16px;align-items:center;padding-bottom:18px;border-botto
 header img{width:58px}h1{font-size:26px;font-weight:800;line-height:1.1}.sub{color:#D4B456;font-weight:600;font-size:15px}
 #gate{margin-top:28px;background:rgba(0,0,0,.25);border-radius:16px;padding:20px}
 #gate label{display:block;font-weight:700;margin-bottom:8px}
-#gate input{width:100%;font-size:20px;letter-spacing:.08em;padding:12px 14px;border-radius:10px;border:2px solid #B9983A;background:#fff;color:#0B3D0B;text-transform:uppercase}
+#gate input{width:100%;font-size:20px;letter-spacing:.12em;padding:12px 14px;border-radius:10px;border:2px solid #B9983A;background:#fff;color:#0B3D0B;text-transform:uppercase}
 #gate button{margin-top:12px;width:100%;font-size:17px;font-weight:800;padding:12px;border:0;border-radius:10px;background:#B9983A;color:#0B3D0B}
 #msg{margin-top:10px;color:#F2D27A;min-height:1.4em}
 a.back{display:inline-block;margin-top:24px;color:#D4B456}
@@ -29,7 +29,7 @@ button.card span{font-size:13px;font-weight:700;border:2px solid #0B3D0B;border-
 #list[hidden]{display:none}.note{margin-top:22px;font-size:14px;color:rgba(255,255,255,.8)}</style>
 </head><body><div class="wrap">
 <header><img src="/jfa-logo.png" alt=""><div><h1>Interna rollbeskrivningar</h1><div class="sub">Sporten, föreningen och styrelsen · kräver JFA-koden</div></div></header>
-<form id="gate"><label for="kod">Ange JFA-koden</label><input id="kod" autocomplete="off" autocapitalize="characters" placeholder="JFA-XXXX-XXXX" required><button>Lås upp</button><div id="msg" role="status"></div></form>
+<form id="gate"><label for="kod">Ange JFA-koden</label><input id="kod" autocomplete="off" autocapitalize="characters" placeholder="Kod" inputmode="numeric" required><button>Lås upp</button><div id="msg" role="status"></div></form>
 <div id="list" hidden></div>
 <p class="note">Utkast 14/12 2026. Lagrollerna finns öppet på <a style="color:#D4B456" href="/roller.html">Roller i laget</a>.</p>
 <a class="back" href="/app.html">← Till JFA-appen</a>
