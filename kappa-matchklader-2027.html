@@ -94,7 +94,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 <div class="tiles" id="tiles" hidden></div>
 
 <section id="list" hidden><h2>Spelare och storlekar</h2>
-<div class="wrap"><table><thead><tr><th>#</th><th>Spelarens namn <span class="note">(trycks om namntryck valts)</span></th><th>Ryggnr</th><th>Tröja</th><th>Shorts</th><th>Strumpor</th><th>Målvaktsställ (minst ett)</th><th>Storlek målvakt</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="dupmsg" class="err" role="alert" hidden></div>
+<div class="wrap"><table><thead><tr><th>#</th><th>Spelarens namn <span class="note">(trycks om namntryck valts)</span></th><th>Ryggnummer</th><th>Tröja</th><th>Shorts</th><th>Strumpor</th><th>Målvaktsställ (minst ett)</th><th>Storlek målvakt</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="dupmsg" class="err" role="alert" hidden></div>
 <button class="b ghost" id="add">+ Lägg till spelare</button> <button class="b ghost" id="clrAll" type="button">Töm hela listan</button>
 <p class="note">Kappa-provdagar för matchkläder kommer senare – datum meddelas. Kryssa bara i målvaktsställ för lagets målvakter. Varje målvakt väljer själv färger – minst ett ställ är obligatoriskt (580 kr per ställ, 650 kr med namntryck).</p>
 </section>
@@ -200,7 +200,7 @@ $("clrAll").onclick=e=>{const b=e.target;if(!b.dataset.armed){b.dataset.armed="1
 $("add").onclick=()=>{const l=st.rows[st.rows.length-1]||{};st.rows.push({t:l.t,s:l.s,k:l.k});render()};
 function text(){
  const c=calc(),f=filled();
- const list=f.map((r,i)=>`${i+1}. ${r.n.trim()} | nr ${r.r||"–"} | tröja ${r.t||"?"} | shorts ${r.s||"?"} | strumpor ${kS()?(r.k||"?"):"ej beställda"} | ställ: ${kitNames()}${isT()?" | TREDJE: grön tröja + gröna shorts":""}${wA()?" | BORTA VITT: vit tröja"+(t3s()==="Vita"?" + vita shorts":(kH()?"":" + svarta shorts"))+(kS()&&st.t3k==="Vita"?" + vita strumpor":""):""}${r.g?` | MÅLVAKT ${r.g} ${r.gs||"?"}`:""}`).join("\n");
+ const list=f.map((r,i)=>`${i+1}. ${r.n.trim()} | ryggnummer ${r.r||"–"} | tröja ${r.t||"?"} | shorts ${r.s||"?"} | strumpor ${kS()?(r.k||"?"):"ej beställda"} | ställ: ${kitNames()}${isT()?" | TREDJE: grön tröja + gröna shorts":""}${wA()?" | BORTA VITT: vit tröja"+(t3s()==="Vita"?" + vita shorts":(kH()?"":" + svarta shorts"))+(kS()&&st.t3k==="Vita"?" + vita strumpor":""):""}${r.g?` | MÅLVAKT ${r.g} ${r.gs||"?"}`:""}`).join("\n");
  const sz=SZ.map(s=>[s,f.filter(r=>r.t===s).length,f.filter(r=>r.s===s).length,f.filter(r=>r.g&&r.gs===s).length]).filter(x=>x[1]||x[2]||x[3]).map(x=>`${x[0]}: tröja ${x[1]} per ställ, shorts ${x[2]}${x[3]?`, målvakt ${x[3]}`:""}`).join("\n")+(kS()?"\nStrumpor: "+SK.map(s=>[s,f.filter(r=>r.k===s).length]).filter(x=>x[1]).map(x=>`${x[0]} ${x[1]} par`).join(", "):"\nStrumpor: ej beställda")+(wA()?`\nVITT BORTASTÄLL: ${f.length} vita tröjor (samma storlekar som tröjorna ovan)`+(t3s()==="Vita"?`, ${f.length} vita shorts (samma storlekar som shortsen ovan)`:", svarta hemmashorts används")+(!kS()?", inga strumpor":st.t3k==="Vita"?`, ${f.length} par vita strumpor (samma storlekar som ovan)`:", svarta hemmastrumpor används"):"")+(isT()?`\nTREDJE STÄLL (grönt): ${f.length} gröna tröjor och ${f.length} gröna shorts (samma storlekar som ovan)`:"");
  return{c,list,sz};
 }
@@ -216,7 +216,7 @@ function showConf({c,list,sz}){
  $("msg").innerHTML=`<div class="conf" id="conf">
  <div class="ch"><div style="font-size:30px">✅</div><div><b style="font-size:18px">Tack – beställningen är mottagen!</b><br>En bekräftelse skickas även till <b>${esc(st.ep)}</b>.</div></div>
  <div class="cg"><div><span>Ordernummer</span><b>${nr}</b></div><div><span>Skickad</span><b>${ts}</b></div><div><span>Lag</span><b>${esc(st.lag)}</b></div><div><span>Beställare</span><b>${esc(st.ll)}</b></div><div><span>Ställ</span><b>${esc(kitNames())}</b></div><div><span>Spelare / målvaktsställ</span><b>${c.n} / ${c.gk}</b></div><div><span>Totalt inkl. tryck (betalas av laget)</span><b>${kr(c.tot)}</b></div><div><span>Leveranstid</span><b>${lev}</b></div></div>
- <table class="ct"><tr><th>#</th><th>Namn</th><th>Nr</th><th>Tröja</th><th>Shorts</th><th>Strumpor</th><th>Målvakt</th></tr>${rows}</table>
+ <table class="ct"><tr><th>#</th><th>Namn</th><th>Ryggnummer</th><th>Tröja</th><th>Shorts</th><th>Strumpor</th><th>Målvakt</th></tr>${rows}</table>
  <p style="font-size:13px;margin:10px 0">Spara bekräftelsen. Behöver något ändras – skicka in igen, så gäller den senaste beställningen, eller mejla <b>info@jarfallafa.se</b> och ange ordernumret.</p>
  <div class="cb"><button class="b" onclick="window.print()">Skriv ut / spara som PDF</button><button class="b ghost" onclick="dlConf()">Ladda ner som textfil</button><a class="b ghost" href="mailto:${encodeURIComponent(st.ep)}?subject=${encodeURIComponent("Bekräftelse "+nr+" – JFA matchkläder")}&body=${encodeURIComponent(txt)}">Mejla en kopia</a></div></div>`;
  $("conf").scrollIntoView({behavior:"smooth",block:"start"});
