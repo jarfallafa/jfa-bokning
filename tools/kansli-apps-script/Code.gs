@@ -49,6 +49,7 @@ function json_(o) {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'teams') return json_({ teams: teams_() });
+  if (p.action === 'brf') return brfList_(p.key);
   const from = /^\d{4}-\d{2}-\d{2}$/.test(p.from || '') ? p.from : Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
   const to = /^\d{4}-\d{2}-\d{2}$/.test(p.to || '') ? p.to : '9999-12-31';
   const list = rows_()
@@ -69,6 +70,8 @@ function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Felaktig förfrågan.' }); }
   if (b.website) return json_({ ok: true, created: [], skipped: [] }); // honungsfälla för robotar
+  if (b.mode === 'brf') return brfBook_(b);
+  if (b.mode === 'brf-cancel') return brfCancel_(b);
   const date = String(b.date || ''), start = String(b.start || ''), end = String(b.end || '');
   const team = clean_(b.team, 30), purpose = clean_(b.purpose, 30), title = clean_(b.title, 80);
   const name = clean_(b.name, 60), contact = clean_(b.contact, 80);
@@ -219,5 +222,92 @@ function installTriggers() {
     r.setValues(v.map(x => [String(x[0]) || 'Före utskick']));
   }
   sendReplies();
+  return 'Klart';
+}
+
+/* ------------------------------------------------------------------
+ * Hyresvärden (BRF-styrelsen) bokar själv – boka.jarfallafa.se/hyresvarden.html
+ * Nyckeln ligger i Skriptegenskaper som BRF_KEY (inte i GitHub).
+ * Bokningar blir Godkänd direkt. Kansliet (info@) och den som bokar får mejl.
+ * ------------------------------------------------------------------ */
+const BRF_TEAM = 'Hyresvärden';
+const BRF_HOURS = [8, 22];
+const BRF_LEAD_HOURS = 24;
+
+function brfOk_(key) {
+  const k = PropertiesService.getScriptProperties().getProperty('BRF_KEY');
+  return !!k && String(key || '') === k;
+}
+
+function brfList_(key) {
+  if (!brfOk_(key)) return json_({ ok: false, error: 'Länken gäller inte. Kontakta kansliet på info@jarfallafa.se.' });
+  const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  const all = rows_().filter(r => OPEN.includes(r.status) && r.date >= today);
+  return json_({
+    ok: true,
+    busy: all.map(r => ({ date: r.date, start: r.start, end: r.end, own: r.team === BRF_TEAM })),
+    mine: all.filter(r => r.team === BRF_TEAM).map(r => ({ id: r.id, date: r.date, start: r.start, end: r.end, title: r.title })),
+    now: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm")
+  });
+}
+
+function brfBook_(b) {
+  if (!brfOk_(b.key)) return json_({ ok: false, error: 'Länken gäller inte. Kontakta kansliet på info@jarfallafa.se.' });
+  const date = String(b.date || ''), start = String(b.start || ''), end = String(b.end || '');
+  const title = clean_(b.title, 60) || 'Styrelsemöte';
+  const name = clean_(b.name, 60), email = clean_(b.email, 80), phone = clean_(b.phone, 30);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end))
+    return json_({ ok: false, error: 'Välj datum och tider.' });
+  if (!name) return json_({ ok: false, error: 'Skriv ditt namn.' });
+  if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email)) return json_({ ok: false, error: 'Skriv en giltig e-postadress. Dit skickas bekräftelsen.' });
+  const s = toMin(start), en = toMin(end);
+  if (s % 15 || en % 15 || en <= s) return json_({ ok: false, error: 'Välj tider i kvartar, och en sluttid efter starttiden.' });
+  if (s < BRF_HOURS[0] * 60 || en > BRF_HOURS[1] * 60) return json_({ ok: false, error: 'Lokalen kan bokas kl. 08–22.' });
+  const startAt = Utilities.parseDate(date + ' ' + start, TZ, 'yyyy-MM-dd HH:mm');
+  if (startAt < new Date(Date.now() + BRF_LEAD_HOURS * 3600e3))
+    return json_({ ok: false, error: 'Boka minst ett dygn i förväg. Behöver ni lokalen tidigare, ring eller mejla kansliet.' });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const clash = rows_().find(r => OPEN.includes(r.status) && r.date === date && toMin(r.start) < en && toMin(r.end) > s);
+    if (clash) return json_({ ok: false, error: 'Kansliet är redan bokat ' + clash.start + '–' + clash.end + ' den dagen. Välj en annan tid, eller mejla info@jarfallafa.se så löser vi det.' });
+    const id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const now = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+    const contact = [email, phone].filter(Boolean).join(' · ');
+    sheet_().appendRow([id, now, date, start, end, BRF_TEAM, 'Styrelsemöte', title, name, contact, 'Godkänd', 'Bokat av hyresvärden själv', 'Mejl ' + now]);
+    const when = date + ' kl. ' + start + '–' + end;
+    try {
+      MailApp.sendEmail({ to: email, replyTo: NOTIFY, name: 'JFA Kansliet',
+        subject: 'Bekräftelse: kansliet ' + when,
+        body: 'Hej ' + (name.split(' ')[0] || '') + ',\n\nTack! Kansliet på Mäldgatan 14 är bokat för er ' + when + ' (' + title + ').' +
+          '\n\nVill ni avboka gör ni det på samma sida som ni bokade, eller svarar på det här mejlet.\n\nVänliga hälsningar\nJFA Kansliet' });
+    } catch (x) {}
+    try {
+      MailApp.sendEmail({ to: NOTIFY, replyTo: email, name: 'JFA Kanslibokning',
+        subject: 'Hyresvärden har bokat kansliet ' + when,
+        body: 'BRF-styrelsen har bokat kansliet.\n\nDatum: ' + date + '\nTid: ' + start + '–' + end + '\nVad: ' + title +
+          '\nBokat av: ' + name + '\nKontakt: ' + contact + '\n\nBokningen är godkänd direkt och syns i kalendern. Kalkylarket: ' + ss_().getUrl() });
+    } catch (x) {}
+    return json_({ ok: true, id: id });
+  } finally { lock.releaseLock(); }
+}
+
+function brfCancel_(b) {
+  if (!brfOk_(b.key)) return json_({ ok: false, error: 'Länken gäller inte.' });
+  const r = rows_().find(x => x.id === String(b.id || '') && x.team === BRF_TEAM && OPEN.includes(x.status));
+  if (!r) return json_({ ok: false, error: 'Hittar inte bokningen. Den kan redan vara avbokad.' });
+  sheet_().getRange(r.row, 11).setValue('Avbokad');
+  sheet_().getRange(r.row, 12).setValue('Avbokad av hyresvärden ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'));
+  try {
+    MailApp.sendEmail({ to: NOTIFY, name: 'JFA Kanslibokning', subject: 'Hyresvärden har avbokat kansliet ' + r.date + ' ' + r.start + '–' + r.end,
+      body: 'BRF-styrelsen har avbokat sin tid ' + r.date + ' kl. ' + r.start + '–' + r.end + '. Tiden är ledig igen.' });
+  } catch (x) {}
+  return json_({ ok: true });
+}
+
+/** Körs en gång av Mogge: sätter nyckeln för hyresvärdens länk. */
+function setBrfKey(key) {
+  PropertiesService.getScriptProperties().setProperty('BRF_KEY', key);
   return 'Klart';
 }

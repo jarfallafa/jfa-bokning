@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0B3D0B">
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JFA">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boka kansliet – BRF-styrelsen</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="jfa-logo.png">
+<style>
+:root{--g:#0B3D0B;--gold2:#e9c86a;--ink:#142c26;--line:rgba(255,255,255,.22);--soft:#dbe9e1;--free:#a0e6b4}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:linear-gradient(150deg,#052018 0%,#0B3D0B 55%,#123f2c 100%) fixed}
+a{color:#fff}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:28px 16px 56px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.12em;font-size:12px;color:var(--gold2)}.brand img{width:52px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(36px,6vw,58px);line-height:1.05;margin:22px 0 12px;letter-spacing:-.02em}h1 em{font-style:normal;color:var(--gold2)}
+.lead{font-size:17px;max-width:640px;color:var(--soft);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:22px;align-items:start}
+.card{background:rgba(5,32,24,.35);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:20px}
+h2{margin:0 0 4px;font-size:22px}.note{margin:0 0 14px;color:var(--soft);font-size:14px}
+.suns{display:grid;gap:8px}
+.sun{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sun.sel{border-color:var(--gold2);background:rgba(233,200,106,.12)}
+.sun b{display:block}.sun small{color:var(--soft);font-size:13px}.sun small.own{color:var(--gold2)}
+.sun button{flex:none;border:1px solid rgba(160,230,180,.6);background:transparent;color:#d6f5df;border-radius:8px;padding:7px 12px;font-weight:650}
+.sun button:hover{background:rgba(160,230,180,.18)}
+.more{margin-top:10px;background:transparent;border:0;color:var(--gold2);font-weight:650;padding:0}
+form{display:grid;gap:12px}label{display:grid;gap:5px;font-size:14px;font-weight:650}
+input,select{width:100%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:11px;font-size:16px}
+select option{color:var(--ink)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-weight:400;font-size:12.5px;color:var(--soft)}
+.send{background:var(--gold2);color:var(--ink);border:0;border-radius:10px;padding:14px;font-weight:800;font-size:16px}
+.msg{border-radius:8px;padding:10px 12px;font-size:14px}.msg.err{background:#f6d5d2;color:#5c1712}.msg.ok{background:#d5ecdf;color:#123f2c}
+.mine{margin-top:22px}.mine ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mine li{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.mine li button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;padding:6px 10px;font-size:14px}
+.gate{max-width:440px}
+footer{text-align:center;font-size:13px;color:var(--soft);padding:18px 16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<main>
+  <div class="brand"><img src="jfa-logo.png" alt="Järfälla Football Academy">JFA / KANSLIET · MÄLDGATAN 14</div>
+  <h1>Boka kansliet för <em>styrelsen.</em></h1>
+  <p class="lead">Här bokar bostadsrättsföreningens styrelse kansliet själv. Välj en söndag och en tid. Bokningen gäller direkt, och både du och JFA:s kansli får en bekräftelse via e-post.</p>
+
+  <section class="card gate" id="gate" hidden>
+    <h2>Skriv in koden</h2>
+    <p class="note">Koden finns i länken ni fick från JFA. Har ni tappat bort den, mejla info@jarfallafa.se.</p>
+    <form id="g"><label>Kod<input id="g-key" autocomplete="off" required></label><button class="send">Öppna bokningen</button></form>
+  </section>
+
+  <div class="grid" id="app" hidden>
+    <section class="card" aria-labelledby="sh">
+      <h2 id="sh">Kommande söndagar</h2>
+      <p class="note" id="status" role="status">Hämtar bokningar …</p>
+      <div class="suns" id="suns"></div>
+      <button class="more" id="more" hidden>Visa fler söndagar</button>
+    </section>
+    <section class="card" aria-labelledby="fh">
+      <h2 id="fh">Boka</h2>
+      <p class="note">Lokalen kan bokas kl. 08–22, minst ett dygn i förväg. Behöver ni en annan dag än söndag går det också bra.</p>
+      <form id="f" novalidate>
+        <label>Datum<input type="date" id="f-date" required></label>
+        <div class="two">
+          <label>Från<select id="f-start"></select></label>
+          <label>Till<select id="f-end"></select></label>
+        </div>
+        <label>Vad gäller det?<input id="f-title" maxlength="60" value="Styrelsemöte"><span class="hint">Syns i JFA:s kalender.</span></label>
+        <label>Ditt namn<input id="f-name" maxlength="60" autocomplete="name" required></label>
+        <label>E-post<input id="f-email" type="email" maxlength="80" autocomplete="email" inputmode="email" required></label>
+        <label>Telefon (valfritt)<input id="f-phone" type="tel" maxlength="30" autocomplete="tel"></label>
+        <div class="msg err" id="err" role="alert" hidden></div>
+        <div class="msg ok" id="ok" role="status" hidden></div>
+        <button class="send" id="send">Boka</button>
+      </form>
+      <div class="mine" id="mine" hidden><h2>Era bokningar</h2><p class="note">Avboka om ni inte behöver tiden, så kan JFA:s lag använda den.</p><ul id="mine-l"></ul></div>
+    </section>
+  </div>
+</main>
+<footer>Järfälla Football Academy · Kansliet, Mäldgatan 14 · <a href="mailto:info@jarfallafa.se">info@jarfallafa.se</a></footer>
+<script>
+{
+const API = "https://script.google.com/macros/s/AKfycby8wsJisIY8w7SuqWD7TBawVv-7dyZBe_dQMijtJ0Ueg1fZrVBcS5CQ6tVoPxflitAV/exec";
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const ds = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const hhmm = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const longDay = s => { const t = parse(s).toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" }); return t.charAt(0).toUpperCase() + t.slice(1); };
+let KEY = "", busy = [], mine = [], shown = 8;
+
+const hk = new URLSearchParams(location.hash.slice(1)).get("k");
+if (hk) { KEY = hk; try { localStorage.setItem("jfaBrfK", hk); } catch (e) {} history.replaceState(null, "", location.pathname); }
+else { try { KEY = localStorage.getItem("jfaBrfK") || ""; } catch (e) {} }
+
+const opts = (a, b) => { let h = ""; for (let m = a; m <= b; m += 15) h += '<option value="' + hhmm(m) + '">' + hhmm(m) + "</option>"; return h; };
+$("#f-start").innerHTML = opts(8 * 60, 22 * 60 - 15); $("#f-end").innerHTML = opts(8 * 60 + 15, 22 * 60);
+$("#f-start").value = "18:00"; $("#f-end").value = "20:00";
+try { const p = JSON.parse(localStorage.getItem("jfaBrfP") || "{}"); ["name", "email", "phone"].forEach(k => { if (p[k]) $("#f-" + k).value = p[k]; }); } catch (e) {}
+
+function sundays(n) { const d = new Date(); d.setDate(d.getDate() + 1); while (d.getDay() !== 0) d.setDate(d.getDate() + 1); const out = []; for (let i = 0; i < n; i++) { out.push(ds(d)); d.setDate(d.getDate() + 7); } return out; }
+function render() {
+  const sel = $("#f-date").value;
+  $("#suns").innerHTML = sundays(shown).map(s => {
+    const b = busy.filter(x => x.date === s).sort((a, c) => a.start.localeCompare(c.start));
+    const txt = b.length ? b.map(x => '<small' + (x.own ? ' class="own"' : "") + ">" + (x.own ? "Ni har bokat " : "Upptaget ") + x.start + "–" + x.end + "</small>").join("<br>") : "<small>Ledigt hela dagen</small>";
+    return '<div class="sun' + (s === sel ? " sel" : "") + '"><div><b>' + esc(longDay(s)) + "</b>" + txt + '</div><button data-d="' + s + '">Välj</button></div>';
+  }).join("");
+  $("#more").hidden = shown >= 26;
+  $("#mine").hidden = !mine.length;
+  $("#mine-l").innerHTML = mine.map(m => "<li><span><b>" + esc(longDay(m.date)) + "</b> " + m.start + "–" + m.end + (m.title ? " · " + esc(m.title) : "") + '</span><button data-c="' + esc(m.id) + '">Avboka</button></li>').join("");
+}
+async function load() {
+  try {
+    const j = await (await fetch(API + "?action=brf&key=" + encodeURIComponent(KEY))).json();
+    if (!j.ok) { try { localStorage.removeItem("jfaBrfK"); } catch (e) {} $("#app").hidden = true; $("#gate").hidden = false; return false; }
+    busy = j.busy; mine = j.mine.sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start)); $("#gate").hidden = true; $("#app").hidden = false;
+    $("#status").textContent = "Tryck på Välj för att fylla i datumet."; render(); return true;
+  } catch (e) { $("#app").hidden = false; $("#status").textContent = "Det gick inte att hämta bokningarna just nu. Ladda om sidan om en stund."; return true; }
+}
+document.addEventListener("click", async e => {
+  const d = e.target.closest("button[data-d]");
+  if (d) { $("#f-date").value = d.dataset.d; render(); $("#f").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const c = e.target.closest("button[data-c]");
+  if (c) {
+    const m = mine.find(x => x.id === c.dataset.c);
+    if (!m || !window.confirm("Avboka " + longDay(m.date) + " " + m.start + "–" + m.end + "?")) return;
+    c.disabled = true;
+    try { const j = await (await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ mode: "brf-cancel", key: KEY, id: m.id }) })).json(); if (!j.ok) alert(j.error); } catch (x) { alert("Det gick inte att avboka just nu."); }
+    await load();
+  }
+});
+$("#more").onclick = () => { shown += 8; render(); };
+$("#f-date").addEventListener("change", render);
+$("#g").addEventListener("submit", async e => { e.preventDefault(); KEY = $("#g-key").value.trim(); if (await load()) { try { localStorage.setItem("jfaBrfK", KEY); } catch (x) {} } else { $("#g-key").setCustomValidity("Fel kod"); $("#g-key").reportValidity(); $("#g-key").setCustomValidity(""); } });
+$("#f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#err"), ok = $("#ok"); err.hidden = ok.hidden = true;
+  const say = m => { err.textContent = m; err.hidden = false; };
+  const b = { mode: "brf", key: KEY, date: $("#f-date").value, start: $("#f-start").value, end: $("#f-end").value, title: $("#f-title").value.trim(), name: $("#f-name").value.trim(), email: $("#f-email").value.trim(), phone: $("#f-phone").value.trim() };
+  if (!b.date) return say("Välj ett datum.");
+  if (mins(b.end) <= mins(b.start)) return say("Sluttiden måste vara efter starttiden.");
+  if (!b.name) return say("Skriv ditt namn.");
+  if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(b.email)) return say("Skriv en giltig e-postadress. Dit skickas bekräftelsen.");
+  const clash = busy.find(x => x.date === b.date && mins(x.start) < mins(b.end) && mins(x.end) > mins(b.start));
+  if (clash) return say("Kansliet är redan bokat " + clash.start + "–" + clash.end + " den dagen. Välj en annan tid, eller mejla info@jarfallafa.se så löser vi det.");
+  try { localStorage.setItem("jfaBrfP", JSON.stringify({ name: b.name, email: b.email, phone: b.phone })); } catch (x) {}
+  $("#send").disabled = true; $("#send").textContent = "Bokar …";
+  try {
+    const j = await (await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(b) })).json();
+    if (!j.ok) say(j.error || "Det gick inte att boka. Försök igen.");
+    else { ok.textContent = "Klart! Kansliet är bokat " + longDay(b.date).toLowerCase() + " kl. " + b.start + "–" + b.end + ". En bekräftelse är på väg till " + b.email + ", och JFA:s kansli har fått besked."; ok.hidden = false; await load(); }
+  } catch (x) { say("Det gick inte att nå bokningen just nu. Försök igen om en stund."); }
+  $("#send").disabled = false; $("#send").textContent = "Boka";
+});
+if (KEY) load(); else $("#gate").hidden = false;
+}
+</script>
+</body>
+</html>
