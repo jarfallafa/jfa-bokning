@@ -242,10 +242,13 @@ function brfOk_(key) {
 function brfList_(key) {
   if (!brfOk_(key)) return json_({ ok: false, error: 'Länken gäller inte. Kontakta kansliet på info@jarfallafa.se.' });
   const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
-  const all = rows_().filter(r => OPEN.includes(r.status) && r.date >= today);
+  const from = Utilities.formatDate(new Date(Date.now() - 90 * 864e5), TZ, 'yyyy-MM-dd');
+  const open = rows_().filter(r => OPEN.includes(r.status));
+  const all = open.filter(r => r.date >= today);
   return json_({
     ok: true,
-    busy: all.map(r => ({ date: r.date, start: r.start, end: r.end, own: r.team === BRF_TEAM })),
+    bookings: open.filter(r => r.date >= from).map(r => ({ date: r.date, start: r.start, end: r.end, team: r.team, title: r.title,
+      status: r.status === 'Godkänd' ? 'bokad' : 'vantar', own: r.team === BRF_TEAM })),
     mine: all.filter(r => r.team === BRF_TEAM).map(r => ({ id: r.id, date: r.date, start: r.start, end: r.end, title: r.title })),
     now: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm")
   });
