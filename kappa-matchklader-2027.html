@@ -110,6 +110,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 <div id="msg"></div>
 </section>
 </main>
+<script src="kappa-export.js"></script>
 <script>
 const LAG=[["P2011", "Pojkar", 18], ["P2012", "Pojkar", 18], ["P2013A", "Pojkar", 16], ["P2013U", "Pojkar", 14], ["P2014A", "Pojkar", 16], ["P2014U", "Pojkar", 14], ["P2015A", "Barn", 10], ["P2015U", "Barn", 10], ["P2016U1", "Barn", 18], ["P2016U2", "Barn", 7], ["P2017U1", "Barn", 24], ["P2017U2", "Barn", 5], ["P2018U1", "Barn", 9], ["P2018U2", "Barn", 6], ["P2018U3", "Barn", 7], ["P2019", "Barn", 9], ["F2012", "Flickor", 13], ["F2013", "Flickor", 18], ["F2014", "Flickor", 10]];
 const PKG={Barn:{pris:890,txt:"<b>Barn (födda 2015–2019) – 890 kr per spelare</b><br><b>Hemma:</b> svart matchtröja Favero – till den används de svarta träningsshortsen. <b>Borta:</b> grön matchtröja Favero med gröna Borgo-shorts. Svarta Penao-strumpor till båda.",sh:"1 par gröna shorts."},
@@ -211,15 +212,31 @@ function showConf({c,list,sz}){
  const lev=(wA()&&pkgOf(st.lag)!=="Barn")?"2–3 veckor (vita bortastället ca 3 månader)":"2–3 veckor";
  const rows=filled().map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n||"")}</td><td>${esc(r.r||"")}</td><td>${esc(r.t||"–")}</td><td>${esc(r.s||"–")}</td><td>${kS()?esc(r.k||"–"):"–"}</td><td>${gkN(r)?gkSum(r):""}</td></tr>`).join("");
  const txt=`BEKRÄFTELSE – JFA matchkläder (Kappa)\\nOrdernummer: ${nr}\\nSkickad: ${ts}\\nLag: ${st.lag}\\nBeställare: ${st.ll} (${st.ep})\\nStäll: ${kitNames()}\\nSpelare: ${c.n}  Målvaktsställ: ${c.gk}\\nTotalt: ${kr(c.tot)} inkl. tryck – betalas av laget\\nLeveranstid: ${lev}\\n\\nSPELARE\\n${list}\\n\\nSTORLEKAR\\n${sz}`;
- window._confTxt=txt;window._confNr=nr;
+ window._confTxt=txt;window._confNr=nr;try{window._kspec=kappaSpec()}catch(e){window._kspec=null}
  try{localStorage.setItem("jfa_kappa_senaste",JSON.stringify({nr,ts,lag:st.lag,txt}))}catch(e){}
  $("msg").innerHTML=`<div class="conf" id="conf">
  <div class="ch"><div style="font-size:30px">✅</div><div><b style="font-size:18px">Tack – beställningen är mottagen!</b><br>En bekräftelse skickas även till <b>${esc(st.ep)}</b>.</div></div>
  <div class="cg"><div><span>Ordernummer</span><b>${nr}</b></div><div><span>Skickad</span><b>${ts}</b></div><div><span>Lag</span><b>${esc(st.lag)}</b></div><div><span>Beställare</span><b>${esc(st.ll)}</b></div><div><span>Ställ</span><b>${esc(kitNames())}</b></div><div><span>Spelare / målvaktsställ</span><b>${c.n} / ${c.gk}</b></div><div><span>Totalt inkl. tryck (betalas av laget)</span><b>${kr(c.tot)}</b></div><div><span>Leveranstid</span><b>${lev}</b></div></div>
  <table class="ct"><tr><th>#</th><th>Namn</th><th>Ryggnummer</th><th>Tröja</th><th>Shorts</th><th>Strumpor</th><th>Målvakt</th></tr>${rows}</table>
  <p style="font-size:13px;margin:10px 0">Spara bekräftelsen. Behöver något ändras – skicka in igen, så gäller den senaste beställningen, eller mejla <b>info@jarfallafa.se</b> och ange ordernumret.</p>
- <div class="cb"><button class="b" onclick="window.print()">Skriv ut / spara som PDF</button><button class="b ghost" onclick="dlConf()">Ladda ner som textfil</button><a class="b ghost" href="mailto:${encodeURIComponent(st.ep)}?subject=${encodeURIComponent("Bekräftelse "+nr+" – JFA matchkläder")}&body=${encodeURIComponent(txt)}">Mejla en kopia</a></div></div>`;
+ <div class="cb"><button class="b" onclick="window.print()">Skriv ut / spara som PDF</button><button class="b ghost" onclick="dlConf()">Ladda ner som textfil</button><button class="b ghost" onclick="dlXlsx()">Ladda ner Excel (Kappas mall)</button><a class="b ghost" href="mailto:${encodeURIComponent(st.ep)}?subject=${encodeURIComponent("Bekräftelse "+nr+" – JFA matchkläder")}&body=${encodeURIComponent(txt)}">Mejla en kopia</a></div></div>`;
  $("conf").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function kappaSpec(){
+ const col={Svarta:"Svart",Svart:"Svart",Vita:"Vit",Vit:"Vit",Gröna:"Grön",Grön:"Grön"};
+ const items=ITEMS().map(([k,n,d,o,sh])=>{const m=d.toLowerCase();const kind=m.includes("strumpor")?"k":m.includes("shorts")?"s":"t";const c=d.split(" ")[0];const typ=kind==="k"?"strumpor":kind==="s"?"matchshorts":"matchtröja";return{art:n+" "+typ,colour:col[c]||c,kind,ord:o,shirt:!!sh}});
+ const d=new Date();
+ return{lag:st.lag,ll:st.ll.trim(),ep:st.ep.trim(),datum:d.getDate()+"/"+(d.getMonth()+1)+" "+d.getFullYear(),nm:NM(),gkPris:mvPris()-(NM()?TRYCK.namn:0),items,
+  rows:filled().map(r=>({n:r.n,r:r.r,t:r.t,s:r.s,k:kS()?r.k:"",g:r.g,gs:r.gs})),notes:st.ovr&&st.ovr.trim()?["Övrigt från lagledaren: "+st.ovr.trim()]:[]};
+}
+function loadScript(u){return new Promise((ok,no)=>{const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=no;document.head.appendChild(x)})}
+async function dlXlsx(){
+ try{
+  if(!window.ExcelJS)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js");
+  const sp=window._kspec||kappaSpec();const {wb}=KappaExport.build(window.ExcelJS,sp);
+  const buf=await wb.xlsx.writeBuffer();
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download="Kappa_bestallning_"+sp.lag+".xlsx";a.click();
+ }catch(e){alert("Det gick inte att skapa Excel-filen. Kontrollera internet och försök igen.")}
 }
 function dlConf(){const b=new Blob([window._confTxt],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=window._confNr+".txt";a.click();}
 $("send").onclick=async()=>{
