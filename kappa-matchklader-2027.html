@@ -69,7 +69,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 <li><b>JFA samlar ihop</b> alla lags beställningar och lägger dem hos Kappa.</li>
 <li><b>Vi mejlar dig</b> när kläderna är klara att hämtas.</li>
 </ol>
-<p class="note">Frågor? Kontakta JFA:s kansli på <a href="mailto:info@jarfallafa.se">info@jarfallafa.se</a>.</p>
+<p class="note">Frågor om matchkläder? Mejla Enrique Castellanos, som är Kappa-ansvarig: <a href="mailto:enrique.castellanos@jarfallafa.se">enrique.castellanos@jarfallafa.se</a></p>
 </section>
 <section>
 <div class="top">
@@ -218,7 +218,7 @@ function showConf({c,list,sz}){
  <div class="ch"><div style="font-size:30px">✅</div><div><b style="font-size:18px">Tack – beställningen är mottagen!</b><br>En bekräftelse skickas även till <b>${esc(st.ep)}</b>.</div></div>
  <div class="cg"><div><span>Ordernummer</span><b>${nr}</b></div><div><span>Skickad</span><b>${ts}</b></div><div><span>Lag</span><b>${esc(st.lag)}</b></div><div><span>Beställare</span><b>${esc(st.ll)}</b></div><div><span>Ställ</span><b>${esc(kitNames())}</b></div><div><span>Spelare / målvaktsställ</span><b>${c.n} / ${c.gk}</b></div><div><span>Totalt inkl. tryck (betalas av laget)</span><b>${kr(c.tot)}</b></div><div><span>Leveranstid</span><b>${lev}</b></div></div>
  <table class="ct"><tr><th>#</th><th>Namn</th><th>Ryggnummer</th><th>Tröja</th><th>Shorts</th><th>Strumpor</th><th>Målvakt</th></tr>${rows}</table>
- <p style="font-size:13px;margin:10px 0">Spara bekräftelsen. Behöver något ändras – skicka in igen, så gäller den senaste beställningen, eller mejla <b>info@jarfallafa.se</b> och ange ordernumret.</p>
+ <p style="font-size:13px;margin:10px 0">Spara bekräftelsen. Behöver något ändras – skicka in igen, så gäller den senaste beställningen, eller mejla <b>enrique.castellanos@jarfallafa.se</b> och ange ordernumret.</p>
  <div class="cb"><button class="b" onclick="window.print()">Skriv ut / spara som PDF</button><button class="b ghost" onclick="dlConf()">Ladda ner som textfil</button><button class="b ghost" onclick="dlXlsx()">Ladda ner Excel (Kappas mall)</button><a class="b ghost" href="mailto:${encodeURIComponent(st.ep)}?subject=${encodeURIComponent("Bekräftelse "+nr+" – JFA matchkläder")}&body=${encodeURIComponent(txt)}">Mejla en kopia</a></div></div>`;
  $("conf").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -253,7 +253,7 @@ $("send").onclick=async()=>{
  $("send").disabled=true;
  try{await fetch("https://submit.jotform.com/submit/"+JF.form+"/",{method:"POST",mode:"no-cors",body:fd});
   showConf({c,list,sz});
- }catch(e){m.innerHTML=`<div class="err">Det gick inte att skicka. Kontrollera internet och försök igen, eller skriv ut som PDF och mejla till info@jarfallafa.se.</div>`}
+ }catch(e){m.innerHTML=`<div class="err">Det gick inte att skicka. Kontrollera internet och försök igen, eller skriv ut som PDF och mejla till enrique.castellanos@jarfallafa.se.</div>`}
  $("send").disabled=false;
 };
 </script></body></html>
