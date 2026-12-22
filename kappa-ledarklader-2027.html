@@ -62,9 +62,9 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 <h2>Ledarkläder från Kappa – säsong 2027</h2>
 <p class="lead">Alla ledare i JFA ska känna sig stolta och se enhetliga ut, på träning och match. Därför ger föreningen ett ledarbidrag till ledarkläder.</p>
 <div class="hl3">
-<div><b>Arvoderade ledare: 2 200 kr</b>Varje arvoderad ledare har 2 200 kr och väljer fritt ur ledarsortimentet. Priserna på sidan har redan JFA:s 30 % rabatt avdragen.</div>
+<div><b>Arvoderade ledare: 2 200 kr</b>Varje arvoderad ledare har 2 200 kr och väljer fritt ur ledarsortimentet. Priserna på sidan har redan JFA:s 30 % rabatt avdragen. Ledarpaket plus vinterjacka (Lodiolo eller Diolo) ryms alltid i bidraget.</div>
 <div><b>Föräldratränare: 300 kr per spelare</b>Lagets föräldratränare delar på en gemensam pott. Antalet spelare hämtas från 360Player, så potten räknas ut när du väljer lag.</div>
-<div><b>Sportsliga rådet: 2 200 kr</b>Fotbollsutvecklare, analytiker, scouter, wellness och JFA Elite Prep har 2 200 kr per person. Välj din roll i laglistan.</div>
+<div><b>Sportsliga rådet: 2 200 kr</b>Fotbollsutvecklare, analytiker, scouter, wellness och JFA Elite Prep har 2 200 kr per person, med samma villkor. Välj din roll i laglistan.</div>
 </div>
 <ol class="steps">
 <li><b>Välj lag</b> och fyll i dina kontaktuppgifter.</li>
@@ -118,13 +118,13 @@ const ARV=2200, PER=300, INI=40, RAB=.3;
 /* Antal spelare per lag i 360Player, avläst 22 december 2026 */
 const SPD="22 december 2026", SP={F2012:13,F2013:17,F2014:11,P2011:18,P2012:25,P2013A:21,P2013U:22,P2014A:17,P2014U:21,P2015A:10,P2015U:10,P2016U1:18,P2016U2:6,P2017U1:21,P2017U2:6,P2018U1:9,P2018U2:7,P2018U3:6,P2019:8};
 /* Högsta antal arvoderade ledare per lag 2027 */
-const AL={P2011:2,P2012:2,P2013A:1,P2013U:2,P2014A:1,P2015U:1,P2016U1:1,P2018U3:1,F2012:1,F2013:2}, maxA=()=>iRad(st.lag)?99:AL[st.lag]||0;
+const AL={P2011:2,P2012:2,P2013A:1,P2013U:1,P2014A:1,P2015U:1,P2016U1:1,P2018U3:1,F2012:1,F2013:2}, maxA=()=>iRad(st.lag)?99:AL[st.lag]||0;
 /* Sportsliga rådet: samma bidrag per person som arvoderade ledare, inget tak på antal personer */
 const RAD="Sportsliga rådet", ROLL=["Fotbollsutvecklare","Analytiker","Scout","Wellness","JFA Elite Prep"], iRad=l=>l.startsWith(RAD);
 /* Lag vars huvudtränare beställer via ett annat lag (ett bidrag per person) */
 const VIA={P2016U2:"P2012",P2017U2:"P2015U"}, NOB=document.getElementById("nob").innerHTML;
 /* Lag som har föräldratränare 2027 */
-const FT=["F2013","F2014","P2013A","P2014A","P2015A","P2015U","P2016U1","P2017U1","P2018U1","P2018U2","P2018U3","P2019"];
+const FT=["F2013","F2014","P2011","P2013A","P2014A","P2014U","P2015A","P2015U","P2016U1","P2017U1","P2018U1","P2018U2","P2018U3","P2019"];
 const A=["S","M","L","XL","2XL","3XL","4XL"], U=["14 år"].concat(A);
 /* id, namn, beskrivning, ordinarie pris, storlekar, delar (bara paket) */
 const PROD=[
@@ -158,11 +158,14 @@ LAG.forEach(([g,a])=>{const o=document.createElement("optgroup");o.label=g;a.for
 
 const gSum=g=>g.p?(P(g.p).p+(g.i?INI:0))*(+g.q||1):0;
 const lSum=l=>ore(l.g.reduce((a,g)=>a+gSum(g),0));
+/* Ledarpaket + vinterjacka (ett av varje, utan initialer) är godkänt trots att det kostar mer än ARV */
+const PKT=l=>l.g.length===2&&l.g.every(g=>(+g.q||1)===1)&&l.g.some(g=>g.p==="ledarpaketet")&&l.g.some(g=>g.p==="lodiolo"||g.p==="diolo");
+const tak=l=>PKT(l)?ore(l.g.reduce((a,g)=>a+P(g.p).p,0)):ARV;
 function calc(){
  const arv=st.L.filter(l=>l.typ==="A"),par=st.L.filter(l=>l.typ==="F");
  const pott=par.length?SP[st.lag]*PER:0, parSum=ore(par.reduce((a,l)=>a+lSum(l),0));
- return{arv,par,pott,parSum,bidrag:arv.length*ARV+pott,tot:ore(st.L.reduce((a,l)=>a+lSum(l),0)),
-  over:ore(arv.reduce((a,l)=>a+Math.max(0,lSum(l)-ARV),0)+Math.max(0,parSum-pott))};
+ return{arv,par,pott,parSum,bidrag:ore(arv.reduce((a,l)=>a+tak(l),0)+pott),tot:ore(st.L.reduce((a,l)=>a+lSum(l),0)),
+  over:ore(arv.reduce((a,l)=>a+Math.max(0,lSum(l)-tak(l)),0)+Math.max(0,parSum-pott))};
 }
 const kvar=n=>n<0?`<b class="neg">${kr(-n)} över bidraget</b>`:`<b class="pos">${kr(n)} kvar</b>`;
 
@@ -186,7 +189,7 @@ function rad(g,i,j){const p=P(g.p),at=`data-i="${i}" data-j="${j}"`;
  </div><button class="x" type="button" data-delG="${j}" data-i="${i}">Ta bort</button></div>`}
 function upd(){const er=document.querySelector("#msg .err");if(er)er.remove();
  const c=calc();
- st.L.forEach((l,i)=>{$("s"+i).innerHTML=kr(lSum(l))+(l.typ==="A"?" av "+kr(ARV)+" · "+kvar(ARV-lSum(l)):l.typ==="F"?" ur den gemensamma potten":"")});
+ st.L.forEach((l,i)=>{$("s"+i).innerHTML=kr(lSum(l))+(l.typ==="A"?" av "+kr(tak(l))+" · "+kvar(ore(tak(l)-lSum(l))):l.typ==="F"?" ur den gemensamma potten":"")});
  $("spbox").hidden=!c.par.length;
  $("spt").innerHTML=`<b>Föräldratränarnas pott: ${kr(c.pott)}</b> (${SP[st.lag]} spelare × ${PER} kr) · ${kvar(c.pott-c.parSum)}<br><small>Antal spelare enligt 360Player ${SPD}. Stämmer det inte? Mejla enrique.castellanos@jarfallafa.se.</small>`;
  $("tiles").innerHTML=`<div class="t"><small>Bidrag</small><b>${kr(c.bidrag)}</b></div><div class="t hl"><small>Beställt</small><b>${kr(c.tot)}</b></div><div class="t"><small>${c.over?"Över bidraget":"Kvar"}</small><b class="${c.over?"neg":""}">${kr(c.over||ore(c.bidrag-c.tot))}</b></div>`;
@@ -218,7 +221,7 @@ function fel(){const m=[],c=calc();
   if(!l.typ)m.push(`${v}: välj arvoderad ledare eller föräldratränare.`);
   if(!l.g.length)m.push(`${v}: lägg till minst ett plagg eller ta bort ledaren.`);
   l.g.forEach(g=>{if(!g.p)m.push(`${v}: välj plagg eller ta bort raden.`);else if(DEL(P(g.p)).some((_,k)=>!g.s[k]))m.push(`${v}: välj storlek på ${P(g.p).n}.`)});
-  if(l.typ==="A"&&lSum(l)>ARV)m.push(`${v}: plaggen kostar ${kr(lSum(l)-ARV)} mer än bidraget på ${kr(ARV)}.`)});
+  if(l.typ==="A"&&lSum(l)>tak(l))m.push(`${v}: plaggen kostar ${kr(lSum(l)-tak(l))} mer än bidraget på ${kr(tak(l))}.`)});
  if(c.arv.length>maxA())m.push(`${st.lag} har ${maxA()} ${maxA()===1?"arvoderad ledare":"arvoderade ledare"} i JFA:s lista, men du har valt ${c.arv.length}. Stämmer det inte? Mejla enrique.castellanos@jarfallafa.se.`);
  if(c.parSum>c.pott)m.push(`Föräldratränarnas plagg kostar ${kr(c.parSum-c.pott)} mer än potten på ${kr(c.pott)}.`);
  return m}
