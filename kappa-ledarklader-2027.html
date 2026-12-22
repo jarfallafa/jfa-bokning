@@ -162,7 +162,7 @@ function rad(g,i,j){const p=P(g.p),at=`data-i="${i}" data-j="${j}"`;
  `<div><label for="i${i}_${j}">Initialer +${INI} kr</label><input id="i${i}_${j}" data-g="i" ${at} value="${esc(g.i)}" maxlength="3" placeholder="Valfritt"></div>
  <div><label for="q${i}_${j}">Antal</label><select id="q${i}_${j}" data-g="q" ${at}>${[1,2,3,4,5].map(n=>`<option${+g.q===n?" selected":""}>${n}</option>`).join("")}</select></div>`:""}
  </div><button class="x" type="button" data-delG="${j}" data-i="${i}">Ta bort</button></div>`}
-function upd(){
+function upd(){const er=document.querySelector("#msg .err");if(er)er.remove();
  const c=calc();
  st.L.forEach((l,i)=>{$("s"+i).innerHTML=kr(lSum(l))+(l.typ==="A"?" av "+kr(ARV)+" · "+kvar(ARV-lSum(l)):l.typ==="F"?" ur den gemensamma potten":"")});
  $("spbox").hidden=!c.par.length;
