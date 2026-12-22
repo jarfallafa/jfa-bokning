@@ -222,7 +222,7 @@ $("clrAll").onclick=e=>{const b=e.target;if(!b.dataset.armed){b.dataset.armed="1
 $("add").onclick=()=>{const l=st.rows[st.rows.length-1]||{};st.rows.push({t:l.t,s:l.s,k:l.k});render()};
 function text(){
  const c=calc(),f=filled();
- const list=f.map((r,i)=>`${i+1}. ${r.n.trim()} | ryggnummer ${r.r||"–"} | namn på ryggen: ${NM()?r.n.trim():"nej"} | ställ: ${kitNames()} | `+plaggOf(r).join(" | ")).join("\n");
+ const list=f.map((r,i)=>`${i+1}. ${r.n.trim()} | ryggnummer ${r.r||"–"} | namn på ryggen: ${NM()?r.n.trim():"nej"} | ställ: ${kitNames()} | `+plaggOf(r).join(" | ")).join("\n\n");
  const sz=plaggSum().map(x=>`${x.m}, ${x.c}: ${x.z.map(z=>z[0]+" "+z[1]+" st").join(", ")} (totalt ${x.n})`).join("\n");
  return{c,list,sz};
 }
