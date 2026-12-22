@@ -5,7 +5,7 @@
    delar har ett element för vanliga plagg och fyra för Ledarpaketet. Priser inkl. moms. */
 (function (root) {
   const SZ = ["14 år", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"];
-  const FARG = "Svart", KR = '#,##0 "kr"';
+  const FARG = "Svart", KR = '#,##0.00 "kr"';
   const plaggNamn = (p, d) => p.delar.length > 1 ? p.art + " – " + d.namn : p.art;
 
   // Rader till fliken Beställning: [artikel, färg, storlek, antal, à-pris]
@@ -60,7 +60,7 @@
     ws.getCell(r, 1).value = "Totalt"; ws.getCell(r, 1).font = { bold: true };
     ws.getCell(r, 6).value = { formula: `SUM(F5:F${r - 1})`, result: tot };
     ws.getCell(r, 6).font = { bold: true }; ws.getCell(r, 6).numFmt = KR;
-    ["Priser enligt JFA:s klubbshop hos Kappa, inkl. moms.", "Fördelning per ledare och initialer: se fliken Ledare."].concat(spec.notes || []).forEach((n, i) => {
+    ["Priser enligt JFA:s klubbshop hos Kappa med 30 % klubbrabatt avdragen, inkl. moms.", "Fördelning per ledare och initialer: se fliken Ledare."].concat(spec.notes || []).forEach((n, i) => {
       ws.getCell(r + 2 + i, 1).value = n; ws.getCell(r + 2 + i, 1).font = { size: 9 };
     });
 
