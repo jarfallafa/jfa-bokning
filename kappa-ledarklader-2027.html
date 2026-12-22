@@ -67,7 +67,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 <div><b>Sportsliga rådet: 2 200 kr</b>Fotbollsutvecklare, analytiker, scouter, wellness och JFA Elite Prep har 2 200 kr per person, med samma villkor. Välj din roll i laglistan.</div>
 </div>
 <ol class="steps">
-<li><b>Välj lag</b> och fyll i dina kontaktuppgifter.</li>
+<li><b>Välj lag</b> och fyll i dina kontaktuppgifter och leveransadressen.</li>
 <li><b>Lägg till varje ledare</b>, välj plagg och storlek. Sidan räknar ut hur mycket av bidraget som är kvar.</li>
 <li><b>Skicka beställningen.</b> Skicka en beställning per lag med alla ledare samlade. Behöver något ändras skickar du in igen, och då gäller den senaste.</li>
 </ol>
@@ -86,6 +86,17 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 </section>
 
 <div id="form" hidden>
+<section>
+<h2>Leveransadress</h2>
+<p class="note" style="margin-top:0">Ledaren som tar emot kläderna. Kappa skickar hela lagets beställning till den här adressen.</p>
+<div class="top">
+ <div><label for="lvN">Mottagande ledare</label><input id="lvN" type="text" autocomplete="shipping name"></div>
+ <div><label for="lvT">Mottagarens telefon</label><input id="lvT" type="tel" autocomplete="shipping tel"></div>
+ <div><label for="lvG">Gatuadress</label><input id="lvG" type="text" autocomplete="shipping street-address"></div>
+ <div><label for="lvP">Postnummer</label><input id="lvP" type="text" inputmode="numeric" maxlength="6" autocomplete="shipping postal-code"></div>
+ <div><label for="lvO">Ort</label><input id="lvO" type="text" autocomplete="shipping address-level2"></div>
+</div>
+</section>
 <div class="tiles" id="tiles" aria-live="polite"></div>
 
 <section><h2>Ledarsortimentet</h2>
@@ -149,6 +160,11 @@ PROD.forEach(p=>{p.f=p.f||"Svart";p.o=p.p;p.p=ore(p.o*(1-RAB))});
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const P=id=>PROD.find(x=>x.id===id), DEL=p=>p.delar||[p.n], ART=p=>p.delar?p.n:`${p.n} (${p.d.split(",")[0].toLowerCase()})`;
 const KEY="jfa-ledarklader-2027-";
+/* Leveransadress: en mottagande ledare per beställning */
+const LV=[["lvN","mottagande ledarens namn"],["lvT","mottagarens telefon"],["lvG","gatuadress"],["lvP","postnummer (5 siffror)"],["lvO","ort"]];
+const lv=k=>String(st[k]||"").trim();
+const lvFel=()=>LV.filter(([k])=>k==="lvP"?!/^\d{3} ?\d{2}$/.test(lv(k)):k==="lvT"?lv(k).replace(/\D/g,"").length<7:!lv(k)).map(x=>x[1]);
+const lvText=()=>`${lv("lvN")}, ${lv("lvG")}, ${lv("lvP").replace(/^(\d{3}) ?(\d{2})$/,"$1 $2")} ${lv("lvO")}, tel ${lv("lvT")}`;
 const tom=()=>({n:"",typ:"",g:[]});
 let st={lag:"",ll:"",ep:"",tel:"",ovr:"",L:[tom()]};
 const store=()=>{try{if(st.lag)localStorage.setItem(KEY+st.lag,JSON.stringify(st))}catch(e){}};
@@ -196,8 +212,8 @@ function upd(){const er=document.querySelector("#msg .err");if(er)er.remove();
  store();
 }
 $("gal").innerHTML=PROD.map(p=>`<figure>${lank(p,`<img src="${IMG[p.id]}" alt="" loading="lazy"><figcaption><b>${p.n}</b>${p.d}<br>Färg: ${p.f.toLowerCase()}<span class="pr"><s>${kr(p.o)}</s> <b>${kr(p.p)}</b></span><span class="sb">Se större bild ↗</span></figcaption>`)}</figure>`).join("");
-$("lag").onchange=e=>{const l=e.target.value,k={ll:st.ll,ep:st.ep,tel:st.tel},s=l&&load(l);st=s||{lag:l,...k,ovr:"",L:[tom()]};st.L.forEach(x=>{if(x.typ==="F"&&!FT.includes(l)||x.typ==="A"&&!AL[l]&&!iRad(l))x.typ="";if(iRad(l))x.typ="A"});["ll","ep","tel","ovr"].forEach(x=>$(x).value=st[x]||"");$("msg").innerHTML="";render()};
-["ll","ep","tel","ovr"].forEach(k=>$(k).oninput=e=>{st[k]=e.target.value;store()});
+$("lag").onchange=e=>{const l=e.target.value,k={ll:st.ll,ep:st.ep,tel:st.tel,...Object.fromEntries(LV.map(([x])=>[x,st[x]||""]))},s=l&&load(l);st=s||{lag:l,...k,ovr:"",L:[tom()]};st.L.forEach(x=>{if(x.typ==="F"&&!FT.includes(l)||x.typ==="A"&&!AL[l]&&!iRad(l))x.typ="";if(iRad(l))x.typ="A"});["ll","ep","tel","ovr",...LV.map(x=>x[0])].forEach(x=>$(x).value=st[x]||"");$("msg").innerHTML="";render()};
+["ll","ep","tel","ovr",...LV.map(x=>x[0])].forEach(k=>$(k).oninput=e=>{st[k]=e.target.value;store()});
 $("addL").onclick=()=>{st.L.push({...tom(),typ:iRad(st.lag)?"A":""});render();$("n"+(st.L.length-1)).focus()};
 $("leds").addEventListener("input",e=>{const t=e.target,d=t.dataset;
  if(d.f)st.L[+d.i][d.f]=t.value;
@@ -216,6 +232,7 @@ $("leds").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)
 function fel(){const m=[],c=calc();
  if(!st.ll.trim())m.push("Fyll i ditt namn.");
  if(!/^\S+@\S+\.\S+$/.test(st.ep.trim()))m.push("Fyll i en giltig e-postadress.");
+ {const l=lvFel();if(l.length)m.push("Leveransadress: fyll i "+l.join(", ")+".")}
  st.L.forEach((l,i)=>{const v=l.n.trim()||"Ledare "+(i+1);
   if(!l.n.trim())m.push(`${v}: fyll i namn.`);
   if(!l.typ)m.push(`${v}: välj arvoderad ledare eller föräldratränare.`);
@@ -225,7 +242,7 @@ function fel(){const m=[],c=calc();
  if(c.arv.length>maxA())m.push(`${st.lag} har ${maxA()} ${maxA()===1?"arvoderad ledare":"arvoderade ledare"} i JFA:s lista, men du har valt ${c.arv.length}. Stämmer det inte? Mejla enrique.castellanos@jarfallafa.se.`);
  if(c.parSum>c.pott)m.push(`Föräldratränarnas plagg kostar ${kr(c.parSum-c.pott)} mer än potten på ${kr(c.pott)}.`);
  return m}
-function spec(){const d=new Date();return{lag:st.lag,best:st.ll.trim(),ep:st.ep.trim(),datum:d.getDate()+"/"+(d.getMonth()+1)+" "+d.getFullYear(),iniPris:INI,
+function spec(){const d=new Date();return{lag:st.lag,best:st.ll.trim(),ep:st.ep.trim(),lev:lvText(),datum:d.getDate()+"/"+(d.getMonth()+1)+" "+d.getFullYear(),iniPris:INI,
  notes:st.ovr.trim()?["Övrigt från beställaren: "+st.ovr.trim()]:[],
  ledare:st.L.map(l=>({namn:l.n.trim(),typ:l.typ,plagg:l.g.map(g=>{const p=P(g.p);return{art:ART(p),farg:p.f,pris:p.p,antal:+g.q||1,ini:g.i,delar:DEL(p).map((d,k)=>({namn:p.mod?d.toLowerCase()+" "+p.mod[k]:p.n,storlek:g.s[k]}))}})}))}}
 const typN=t=>t==="A"?(iRad(st.lag)?"sportsliga rådet":"arvoderad ledare"):"föräldratränare";
@@ -251,20 +268,21 @@ $("send").onclick=async()=>{
  const m=$("msg"),f=fel();
  if(f.length)return visaFel(f,"skicka");
  const c=calc(),s=spec();
- if(!confirm(`Skicka beställningen för ${s.lag}: ${s.ledare.length} ledare, totalt ${kr(c.tot)}?`))return;
+ if(!confirm(`Skicka beställningen för ${s.lag}: ${s.ledare.length} ledare, totalt ${kr(c.tot)}?\n\nLevereras till: ${s.lev}`))return;
  $("send").disabled=true;m.innerHTML=`<p class="note">Skickar …</p>`;
  try{
   const fil=await excel(s),q=JF.q,fd=new FormData();
   fd.append("formID",JF.form);fd.append("simple_spc",JF.form+"-"+JF.form);fd.append("website","");
   const v={lag:s.lag,best:s.best,ep:s.ep,tel:st.tel.trim(),typ:[c.arv.length&&(iRad(s.lag)?RAD:"Arvoderade ledare"),c.par.length&&"Föräldratränare"].filter(Boolean).join(" + "),
    arv:c.arv.length,sp:SP[st.lag]||"",bidrag:c.bidrag,tot:c.tot,over:c.over,
-   per:s.ledare.map((l,i)=>`${l.namn} (${typN(l.typ)}), ${kr(lSum(st.L[i]))}\n`+l.plagg.map(p=>"  "+plaggT(p)).join("\n")).join("\n\n"),
+   per:"LEVERERAS TILL: "+s.lev+"\n\n"+s.ledare.map((l,i)=>`${l.namn} (${typN(l.typ)}), ${kr(lSum(st.L[i]))}\n`+l.plagg.map(p=>"  "+plaggT(p)).join("\n")).join("\n\n"),
    sum:LedareExport.rader(s).map(([a,f,z,n,p,i])=>`${n} st ${a}${f==="–"?"":", färg "+f.toLowerCase()}${z==="–"||z==="se nedan"?"":", stl "+z}${i?", initialer "+i:""}${p===null?" (ingår)":", "+kr(p)+"/st"}`).join("\n"),ovr:st.ovr.trim()};
   Object.keys(v).forEach(k=>fd.append(q[k],v[k]));fd.append(q.fil,fil,fil.name);
   await fetch("https://submit.jotform.com/submit/"+JF.form+"/",{method:"POST",mode:"no-cors",body:fd});
   const url=URL.createObjectURL(fil);
   m.innerHTML=`<div class="conf" id="conf"><b style="font-size:18px">Tack, beställningen är skickad!</b>
   <p>${esc(s.lag)} · ${kr(c.tot)} av ${kr(c.bidrag)} i bidrag. En bekräftelse mejlas till <b>${esc(s.ep)}</b>.</p>
+  <p><b>Levereras till:</b> ${esc(s.lev)}</p>
   <div style="overflow-x:auto"><table class="ct"><tr><th>Ledare</th><th>Modell</th><th>Färg</th><th>Storlek</th><th>Initialer</th><th>Antal</th></tr>${s.ledare.flatMap(l=>l.plagg.flatMap(p=>p.delar.map(d=>`<tr>${[l.namn,LedareExport.plaggNamn(p,d),p.farg,d.storlek,p.ini||"–",p.antal].map(x=>`<td style="white-space:normal">${esc(x)}</td>`).join("")}</tr>`))).join("")}</table></div>
   <p class="note">Behöver något ändras skickar du in igen. Då gäller den senaste beställningen.</p>
   <div class="cb"><a class="b" href="${url}" download="${fil.name}">Ladda ner som Excel</a><button class="b ghost" type="button" id="cpdf">Ladda ner som PDF</button><button class="b ghost" type="button" onclick="window.print()">Skriv ut</button></div></div>`;
