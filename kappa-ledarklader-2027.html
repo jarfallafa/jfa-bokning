@@ -250,7 +250,12 @@ function spec(){const d=new Date();return{lag:st.lag,best:st.ll.trim(),ep:st.ep.
  ledare:st.L.map(l=>({namn:l.n.trim(),typ:l.typ,plagg:l.g.map(g=>{const p=P(g.p);return{art:ART(p),farg:p.f,pris:p.p,antal:+g.q||1,ini:g.i,delar:DEL(p).map((d,k)=>({namn:p.mod?d.toLowerCase()+" "+p.mod[k]:p.n,storlek:g.s[k]}))}})}))}}
 const typN=t=>t==="A"?(iRad(st.lag)?"sportsliga rådet":"arvoderad ledare"):"föräldratränare";
 const filN=l=>l.replace(/å|ä/g,"a").replace(/ö/g,"o").replace(/[^A-Za-z0-9]+/g,"_");
-const plaggT=p=>`${p.antal} × ${p.art}, färg ${p.farg.toLowerCase()}, ${p.delar.length>1?p.delar.map(d=>d.namn+" stl "+d.storlek).join(", "):"stl "+p.delar[0].storlek}, ${p.ini?"initialer "+p.ini:"utan initialer"}`;
+const iniT=p=>p.ini?"initialer "+p.ini:"utan initialer";
+const plaggT=p=>`• ${p.antal} st ${p.art}, ${p.farg.toLowerCase()}, `+(p.delar.length>1?iniT(p)+p.delar.map(d=>`\n   – ${d.namn}, stl ${d.storlek}`).join(""):`stl ${p.delar[0].storlek}, ${iniT(p)}`);
+const utanKr=x=>kr(x).replace(/\s*kr$/,"");
+/* Texten i beställningsmejlet: leveransadress först, sedan en ledare i taget med ett plagg per rad */
+const mejlT=s=>["LEVERERAS TILL\n"+[lv("lvN"),lv("lvG"),lv("lvP").replace(/^(\d{3}) ?(\d{2})$/,"$1 $2")+" "+lv("lvO"),"Tel: "+lv("lvT")].join("\n")].concat(s.ledare.map((l,i)=>{const L=st.L[i],m=egen(L),t=typN(l.typ);
+ return`${i+1}. ${l.namn.toUpperCase()}\n${t[0].toUpperCase()+t.slice(1)}\n\nPLAGG\n${l.plagg.map(plaggT).join("\n")}\n\nKOSTNAD\nSumma: ${kr(lSum(L))}${m?`\nLedarbidrag: ${kr(tak(L))}\nBetalar själv: ${kr(m)}`:""}`})).join("\n\n────────────────\n\n");
 const loadScript=u=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)});
 async function excel(s){if(!window.ExcelJS)await loadScript("exceljs.min.js");
  const buf=await LedareExport.build(window.ExcelJS,s).wb.xlsx.writeBuffer();
@@ -277,9 +282,9 @@ $("send").onclick=async()=>{
   const fil=await excel(s),q=JF.q,fd=new FormData();
   fd.append("formID",JF.form);fd.append("simple_spc",JF.form+"-"+JF.form);fd.append("website","");
   const v={lag:s.lag,best:s.best,ep:s.ep,tel:st.tel.trim(),typ:[c.arv.length&&(iRad(s.lag)?RAD:"Arvoderade ledare"),c.par.length&&"Föräldratränare"].filter(Boolean).join(" + "),
-   arv:c.arv.length,sp:SP[st.lag]||"",bidrag:c.bidrag,tot:c.tot,over:c.over,
-   per:"LEVERERAS TILL: "+s.lev+"\n\n"+s.ledare.map((l,i)=>`${l.namn} (${typN(l.typ)}), ${kr(lSum(st.L[i]))}${egen(st.L[i])?`\n  BETALAR SJÄLV ${kr(egen(st.L[i]))} utöver ledarbidraget på ${kr(tak(st.L[i]))}`:""}\n`+l.plagg.map(p=>"  "+plaggT(p)).join("\n")).join("\n\n"),
-   sum:LedareExport.rader(s).map(([a,f,z,n,p,i])=>`${n} st ${a}${f==="–"?"":", färg "+f.toLowerCase()}${z==="–"||z==="se nedan"?"":", stl "+z}${i?", initialer "+i:""}${p===null?" (ingår)":", "+kr(p)+"/st"}`).join("\n"),ovr:st.ovr.trim()};
+   arv:c.arv.length,sp:SP[st.lag]||"",bidrag:utanKr(c.bidrag),tot:utanKr(c.tot),over:utanKr(c.over),
+   per:mejlT(s),
+   sum:LedareExport.rader(s).map(([a,f,z,n,p,i])=>`• ${n} st ${a}${f==="–"?"":", "+f.toLowerCase()}${z==="–"||z==="se nedan"?"":", stl "+z}${i?", initialer "+i:""}${p===null?" (ingår)":", "+kr(p)+(n>1?" per styck":"")}`).join("\n"),ovr:st.ovr.trim()};
   Object.keys(v).forEach(k=>fd.append(q[k],v[k]));fd.append(q.fil,fil,fil.name);
   await fetch("https://submit.jotform.com/submit/"+JF.form+"/",{method:"POST",mode:"no-cors",body:fd});
   const url=URL.createObjectURL(fil);
