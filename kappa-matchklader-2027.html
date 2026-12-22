@@ -222,7 +222,8 @@ $("clrAll").onclick=e=>{const b=e.target;if(!b.dataset.armed){b.dataset.armed="1
 $("add").onclick=()=>{const l=st.rows[st.rows.length-1]||{};st.rows.push({t:l.t,s:l.s,k:l.k});render()};
 function text(){
  const c=calc(),f=filled();
- const list=f.map((r,i)=>`${i+1}. ${r.n.trim()} | ryggnummer ${r.r||"–"} | namn på ryggen: ${NM()?r.n.trim():"nej"} | ställ: ${kitNames()} | `+plaggOf(r).join(" | ")).join("\n\n");
+ const kitT={"hemmaställ":"HEMMASTÄLL","bortaställ":"BORTASTÄLL (vitt)","tredje ställ":"TREDJE STÄLL (grönt)"};
+ const list=f.map((r,i)=>{const L=[`${i+1}. ${r.n.trim().toUpperCase()}, nr ${r.r||"–"}`,`Namn på ryggen: ${NM()?r.n.trim():"nej"}`];let last="";PLAGG().forEach(x=>{if(x.st!==last){L.push(kitT[x.st]||x.st);last=x.st}L.push(`• ${x.m}, ${x.c}, stl ${r[x.kind]||"?"}`)});if(gkN(r)){L.push("MÅLVAKTSSTÄLL");gkPlagg(r).forEach(g=>g.split(" | ").forEach(y=>L.push("• "+y)))}return L.join("\n")}).join("\n\n────────────────\n\n");
  const sz=plaggSum().map(x=>`${x.m}, ${x.c}: ${x.z.map(z=>z[0]+" "+z[1]+" st").join(", ")} (totalt ${x.n})`).join("\n");
  return{c,list,sz};
 }
