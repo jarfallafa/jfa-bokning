@@ -114,6 +114,8 @@ const ARV=2200, PER=300, INI=40, RAB=.3;
 const SPD="22 december 2026", SP={F2012:13,F2013:17,F2014:11,P2011:18,P2012:25,P2013A:21,P2013U:22,P2014A:17,P2014U:21,P2015A:10,P2015U:10,P2016U1:18,P2016U2:6,P2017U1:21,P2017U2:6,P2018U1:9,P2018U2:7,P2018U3:6,P2019:8};
 /* Högsta antal arvoderade ledare per lag 2027 */
 const AL={P2011:2,P2012:2,P2013A:1,P2013U:2,P2014A:1,P2015U:1,P2016U1:1,P2018U3:1,F2012:1,F2013:2}, maxA=()=>AL[st.lag]||0;
+/* Lag vars huvudtränare beställer via ett annat lag (ett bidrag per person) */
+const VIA={P2016U2:"P2012"}, NOB=document.getElementById("nob").innerHTML;
 /* Lag som har föräldratränare 2027 */
 const FT=["F2014","P2013A","P2014A","P2015A","P2015U","P2016U1","P2017U1","P2018U1","P2018U2","P2018U3","P2019"];
 const A=["S","M","L","XL","2XL","3XL","4XL"], U=["14 år"].concat(A);
@@ -155,7 +157,7 @@ const kvar=n=>n<0?`<b class="neg">${kr(-n)} över bidraget</b>`:`<b class="pos">
 
 function render(){
  $("form").hidden=!st.lag;if(!st.lag)return;
- const nob=!maxA()&&!FT.includes(st.lag);$("nob").hidden=!nob;$("leds").hidden=$("addL").hidden=$("send").disabled=nob;
+ const nob=!maxA()&&!FT.includes(st.lag);$("nob").hidden=!nob;$("nob").innerHTML=VIA[st.lag]?`Huvudtränaren i ${st.lag} leder även ${VIA[st.lag]} och beställer sina ledarkläder där. Välj ${VIA[st.lag]} i listan ovan.`:NOB;$("leds").hidden=$("addL").hidden=$("send").disabled=nob;
  $("leds").innerHTML=st.L.map((l,i)=>`<div class="led"><div class="lh">
   <div><label for="n${i}">Ledarens namn</label><input id="n${i}" data-f="n" data-i="${i}" value="${esc(l.n)}"></div>
   <div><label for="t${i}">Ledaren är</label><select id="t${i}" data-f="typ" data-i="${i}"><option value="">Välj …</option>${maxA()?`<option value="A"${l.typ==="A"?" selected":""}>Arvoderad ledare</option>`:""}${FT.includes(st.lag)?`<option value="F"${l.typ==="F"?" selected":""}>Föräldratränare</option>`:""}</select></div>
