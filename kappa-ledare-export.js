@@ -74,6 +74,38 @@
     })));
     return { wb, summa: tot };
   }
-  const api = { build, rader };
+  // PDF med samma innehåll. info = {status, tel, bidrag, tot, logo (img-element)}
+  function pdf(jsPDF, spec, info) {
+    // Standardtypsnittet klarar västeuropeiska tecken; övriga accenter förenklas (č blir c)
+    const t = s => String(s == null ? "" : s).replace(/[\u00a0\u202f]/g, " ").replace(/[^\u0000-\u00ff–]/g, c => c.normalize("NFD").replace(/[^\u0000-\u00ff]/g, "") || "?");
+    const kr = n => t(n.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr");
+    const doc = new jsPDF({ unit: "mm", format: "a4" }), G = [0, 77, 23], M = 14;
+    if (info.logo) doc.addImage(info.logo, "PNG", 179, 9, 17, 18.4, undefined, "FAST");
+    doc.setFont("helvetica", "bold").setFontSize(16).setTextColor(...G).text("Kappa ledarkläder 2027 – " + t(spec.lag), M, 17);
+    doc.setFont("helvetica", "normal").setFontSize(9.5).setTextColor(60);
+    doc.text(doc.splitTextToSize("Beställare: " + t([spec.best, spec.ep, info.tel].filter(Boolean).join(" · ")), 158), M, 23.5);
+    doc.text("Datum: " + spec.datum + " · " + info.status, M, 33);
+    const tabell = (rubrik, y, head, body, foot, kol) => {
+      if (y > 250) { doc.addPage(); y = 18; }
+      doc.setFont("helvetica", "bold").setFontSize(12).setTextColor(...G).text(rubrik, M, y);
+      doc.autoTable({ startY: y + 3, margin: { left: M, right: M, bottom: 16 }, theme: "grid", head: [head], body, foot, showFoot: "lastPage", rowPageBreak: "avoid",
+        styles: { font: "helvetica", fontSize: 9, cellPadding: 1.8, lineColor: 210, lineWidth: 0.1, textColor: 30 },
+        headStyles: { fillColor: G, textColor: 255 }, footStyles: { fillColor: [238, 243, 238], textColor: 20 }, columnStyles: kol,
+        didParseCell: d => { if (kol[d.column.index] && kol[d.column.index].halign) d.cell.styles.halign = kol[d.column.index].halign; } });
+      return doc.lastAutoTable.finalY + 10;
+    };
+    const hoger = { halign: "right" };
+    let y = tabell("Beställning", 42, ["Artikel", "Färg", "Storlek", "Antal", "À-pris", "Summa"],
+      rader(spec).map(([a, f, s, q, p]) => [t(a), f, s, q, p === null ? "ingår" : kr(p), p === null ? "" : kr(q * p)]),
+      [["Totalt", "", "", "", "", kr(info.tot)], ["Ledarbidrag", "", "", "", "", kr(info.bidrag)]], { 3: hoger, 4: hoger, 5: hoger });
+    y = tabell("Per ledare", y, ["Ledare", "Artikel", "Storlek", "Antal", "Initialer"],
+      spec.ledare.flatMap(l => l.plagg.flatMap(p => p.delar.map(d => [t(l.namn), t(plaggNamn(p, d)), d.storlek, p.antal, t(p.ini) || "–"]))), undefined, { 3: hoger });
+    const noter = ["Priser enligt JFA:s klubbshop hos Kappa med 30 % klubbrabatt avdragen, inkl. moms."].concat(spec.notes || []);
+    doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(60);
+    const nr = noter.flatMap(n => doc.splitTextToSize(t(n), 182));
+    nr.forEach(n => { if (y > 280) { doc.addPage(); y = 18; } doc.text(n, M, y); y += 4.5; });
+    return doc;
+  }
+  const api = { build, rader, pdf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LedareExport = api;
 })(typeof window !== "undefined" ? window : globalThis);
