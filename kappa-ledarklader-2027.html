@@ -63,19 +63,20 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 <div class="hl3">
 <div><b>Arvoderade ledare: 2 200 kr</b>Varje arvoderad ledare har 2 200 kr och väljer fritt ur ledarsortimentet. Priserna på sidan har redan JFA:s 30 % rabatt avdragen.</div>
 <div><b>Föräldratränare: 300 kr per spelare</b>Lagets föräldratränare delar på en gemensam pott. Antalet spelare hämtas från 360Player, så potten räknas ut när du väljer lag.</div>
+<div><b>Sportsliga rådet: 2 200 kr</b>Fotbollsutvecklare, analytiker, scouter, wellness och JFA Elite Prep har 2 200 kr per person. Välj din roll i laglistan.</div>
 </div>
 <ol class="steps">
 <li><b>Välj lag</b> och fyll i dina kontaktuppgifter.</li>
 <li><b>Lägg till varje ledare</b>, välj plagg och storlek. Sidan räknar ut hur mycket av bidraget som är kvar.</li>
 <li><b>Skicka beställningen.</b> Skicka en beställning per lag med alla ledare samlade. Behöver något ändras skickar du in igen, och då gäller den senaste.</li>
 </ol>
-<p class="note">Frågor? Mejla <a href="mailto:info@jarfallafa.se">info@jarfallafa.se</a>.</p>
+<div class="callout"><b>Frågor om ledarkläder?</b> Mejla Enrique Castellanos, som är Kappa-ansvarig: <a href="mailto:enrique.castellanos@jarfallafa.se">enrique.castellanos@jarfallafa.se</a></div>
 </section>
 
 <section>
 <h2>Lag och beställare</h2>
 <div class="top">
- <div><label for="lag">Lag</label><select id="lag"><option value="">Välj lag …</option></select></div>
+ <div><label for="lag">Lag eller roll</label><select id="lag"><option value="">Välj lag …</option></select></div>
  <div><label for="ll">Ditt namn</label><input id="ll" type="text" autocomplete="name"></div>
  <div><label for="ep">E-post</label><input id="ep" type="email" autocomplete="email"></div>
  <div><label for="tel">Telefon</label><input id="tel" type="tel" autocomplete="tel"></div>
@@ -93,7 +94,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 
 <section><h2>Ledare och plagg</h2>
 <div id="spbox" class="callout" hidden><span id="spt"></span></div>
-<div id="nob" class="callout" hidden>Laget har ännu ingen ledare med ledarbidrag i JFA:s lista. Mejla <a href="mailto:info@jarfallafa.se">info@jarfallafa.se</a> så hjälper vi dig.</div>
+<div id="nob" class="callout" hidden>Laget har ännu ingen ledare med ledarbidrag i JFA:s lista. Mejla <a href="mailto:enrique.castellanos@jarfallafa.se">enrique.castellanos@jarfallafa.se</a> så hjälper vi dig.</div>
 <div id="leds"></div>
 <button class="b ghost" id="addL" type="button">+ Lägg till ledare</button>
 </section>
@@ -115,11 +116,13 @@ const ARV=2200, PER=300, INI=40, RAB=.3;
 /* Antal spelare per lag i 360Player, avläst 22 december 2026 */
 const SPD="22 december 2026", SP={F2012:13,F2013:17,F2014:11,P2011:18,P2012:25,P2013A:21,P2013U:22,P2014A:17,P2014U:21,P2015A:10,P2015U:10,P2016U1:18,P2016U2:6,P2017U1:21,P2017U2:6,P2018U1:9,P2018U2:7,P2018U3:6,P2019:8};
 /* Högsta antal arvoderade ledare per lag 2027 */
-const AL={P2011:2,P2012:2,P2013A:1,P2013U:2,P2014A:1,P2015U:1,P2016U1:1,P2018U3:1,F2012:1,F2013:2}, maxA=()=>AL[st.lag]||0;
+const AL={P2011:2,P2012:2,P2013A:1,P2013U:2,P2014A:1,P2015U:1,P2016U1:1,P2018U3:1,F2012:1,F2013:2}, maxA=()=>iRad(st.lag)?99:AL[st.lag]||0;
+/* Sportsliga rådet: samma bidrag per person som arvoderade ledare, inget tak på antal personer */
+const RAD="Sportsliga rådet", ROLL=["Fotbollsutvecklare","Analytiker","Scout","Wellness","JFA Elite Prep"], iRad=l=>l.startsWith(RAD);
 /* Lag vars huvudtränare beställer via ett annat lag (ett bidrag per person) */
 const VIA={P2016U2:"P2012",P2017U2:"P2015U"}, NOB=document.getElementById("nob").innerHTML;
 /* Lag som har föräldratränare 2027 */
-const FT=["F2014","P2013A","P2014A","P2015A","P2015U","P2016U1","P2017U1","P2018U1","P2018U2","P2018U3","P2019"];
+const FT=["F2013","F2014","P2013A","P2014A","P2015A","P2015U","P2016U1","P2017U1","P2018U1","P2018U2","P2018U3","P2019"];
 const A=["S","M","L","XL","2XL","3XL","4XL"], U=["14 år"].concat(A);
 /* id, namn, beskrivning, ordinarie pris, storlekar, delar (bara paket) */
 const PROD=[
@@ -146,6 +149,7 @@ let st={lag:"",ll:"",ep:"",tel:"",ovr:"",L:[tom()]};
 const store=()=>{try{if(st.lag)localStorage.setItem(KEY+st.lag,JSON.stringify(st))}catch(e){}};
 const load=l=>{try{return JSON.parse(localStorage.getItem(KEY+l))}catch(e){return null}};
 LAG.forEach(([g,a])=>{const o=document.createElement("optgroup");o.label=g;a.forEach(n=>o.append(new Option(n,n)));$("lag").append(o)});
+{const o=document.createElement("optgroup");o.label=RAD;ROLL.forEach(n=>o.append(new Option(n,RAD+" – "+n)));$("lag").append(o)}
 
 const gSum=g=>g.p?(P(g.p).p+(g.i?INI:0))*(+g.q||1):0;
 const lSum=l=>ore(l.g.reduce((a,g)=>a+gSum(g),0));
@@ -162,7 +166,7 @@ function render(){
  const nob=!maxA()&&!FT.includes(st.lag);$("nob").hidden=!nob;$("nob").innerHTML=VIA[st.lag]?`Huvudtränaren i ${st.lag} leder även ${VIA[st.lag]} och beställer sina ledarkläder där. Välj ${VIA[st.lag]} i listan ovan.`:NOB;$("leds").hidden=$("addL").hidden=$("send").disabled=nob;document.querySelectorAll("[data-exp]").forEach(b=>b.disabled=nob);
  $("leds").innerHTML=st.L.map((l,i)=>`<div class="led"><div class="lh">
   <div><label for="n${i}">Ledarens namn</label><input id="n${i}" data-f="n" data-i="${i}" value="${esc(l.n)}"></div>
-  <div><label for="t${i}">Ledaren är</label><select id="t${i}" data-f="typ" data-i="${i}"><option value="">Välj …</option>${maxA()?`<option value="A"${l.typ==="A"?" selected":""}>Arvoderad ledare</option>`:""}${FT.includes(st.lag)?`<option value="F"${l.typ==="F"?" selected":""}>Föräldratränare</option>`:""}</select></div>
+  <div><label for="t${i}">Ledaren är</label><select id="t${i}" data-f="typ" data-i="${i}"><option value="">Välj …</option>${maxA()?`<option value="A"${l.typ==="A"?" selected":""}>${iRad(st.lag)?RAD:"Arvoderad ledare"}</option>`:""}${FT.includes(st.lag)?`<option value="F"${l.typ==="F"?" selected":""}>Föräldratränare</option>`:""}</select></div>
   <button class="x" type="button" data-delL="${i}">Ta bort ledare</button></div>
   ${l.g.map((g,j)=>rad(g,i,j)).join("")}
   <div class="lf"><button class="b ghost sm" type="button" data-addG="${i}">+ Lägg till plagg</button><span id="s${i}"></span></div></div>`).join("");
@@ -179,14 +183,14 @@ function upd(){const er=document.querySelector("#msg .err");if(er)er.remove();
  const c=calc();
  st.L.forEach((l,i)=>{$("s"+i).innerHTML=kr(lSum(l))+(l.typ==="A"?" av "+kr(ARV)+" · "+kvar(ARV-lSum(l)):l.typ==="F"?" ur den gemensamma potten":"")});
  $("spbox").hidden=!c.par.length;
- $("spt").innerHTML=`<b>Föräldratränarnas pott: ${kr(c.pott)}</b> (${SP[st.lag]} spelare × ${PER} kr) · ${kvar(c.pott-c.parSum)}<br><small>Antal spelare enligt 360Player ${SPD}. Stämmer det inte? Mejla info@jarfallafa.se.</small>`;
+ $("spt").innerHTML=`<b>Föräldratränarnas pott: ${kr(c.pott)}</b> (${SP[st.lag]} spelare × ${PER} kr) · ${kvar(c.pott-c.parSum)}<br><small>Antal spelare enligt 360Player ${SPD}. Stämmer det inte? Mejla enrique.castellanos@jarfallafa.se.</small>`;
  $("tiles").innerHTML=`<div class="t"><small>Bidrag</small><b>${kr(c.bidrag)}</b></div><div class="t hl"><small>Beställt</small><b>${kr(c.tot)}</b></div><div class="t"><small>${c.over?"Över bidraget":"Kvar"}</small><b class="${c.over?"neg":""}">${kr(c.over||ore(c.bidrag-c.tot))}</b></div>`;
  store();
 }
 $("gal").innerHTML=PROD.map(p=>`<figure><img src="${IMG[p.id]}" alt="${p.n}" loading="lazy"><figcaption><b>${p.n}</b>${p.d}<span class="pr"><s>${kr(p.o)}</s> <b>${kr(p.p)}</b></span></figcaption></figure>`).join("");
-$("lag").onchange=e=>{const l=e.target.value,k={ll:st.ll,ep:st.ep,tel:st.tel},s=l&&load(l);st=s||{lag:l,...k,ovr:"",L:[tom()]};st.L.forEach(x=>{if(x.typ==="F"&&!FT.includes(l)||x.typ==="A"&&!AL[l])x.typ=""});["ll","ep","tel","ovr"].forEach(x=>$(x).value=st[x]||"");$("msg").innerHTML="";render()};
+$("lag").onchange=e=>{const l=e.target.value,k={ll:st.ll,ep:st.ep,tel:st.tel},s=l&&load(l);st=s||{lag:l,...k,ovr:"",L:[tom()]};st.L.forEach(x=>{if(x.typ==="F"&&!FT.includes(l)||x.typ==="A"&&!AL[l]&&!iRad(l))x.typ="";if(iRad(l))x.typ="A"});["ll","ep","tel","ovr"].forEach(x=>$(x).value=st[x]||"");$("msg").innerHTML="";render()};
 ["ll","ep","tel","ovr"].forEach(k=>$(k).oninput=e=>{st[k]=e.target.value;store()});
-$("addL").onclick=()=>{st.L.push(tom());render();$("n"+(st.L.length-1)).focus()};
+$("addL").onclick=()=>{st.L.push({...tom(),typ:iRad(st.lag)?"A":""});render();$("n"+(st.L.length-1)).focus()};
 $("leds").addEventListener("input",e=>{const t=e.target,d=t.dataset;
  if(d.f)st.L[+d.i][d.f]=t.value;
  else if(d.g){const g=st.L[+d.i].g[+d.j];
@@ -198,7 +202,7 @@ $("leds").addEventListener("input",e=>{const t=e.target,d=t.dataset;
 $("leds").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const a=n=>t.getAttribute(n);
  if(a("data-addG")!==null)st.L[+a("data-addG")].g.push({p:"",s:[],i:"",q:1});
  else if(a("data-delG")!==null)st.L[+a("data-i")].g.splice(+a("data-delG"),1);
- else if(a("data-delL")!==null){const i=+a("data-delL");if((st.L[i].n||st.L[i].g.length)&&!confirm("Ta bort ledaren och plaggen?"))return;st.L.splice(i,1);if(!st.L.length)st.L.push(tom())}
+ else if(a("data-delL")!==null){const i=+a("data-delL");if((st.L[i].n||st.L[i].g.length)&&!confirm("Ta bort ledaren och plaggen?"))return;st.L.splice(i,1);if(!st.L.length)st.L.push({...tom(),typ:iRad(st.lag)?"A":""})}
  render()});
 
 function fel(){const m=[],c=calc();
@@ -210,22 +214,23 @@ function fel(){const m=[],c=calc();
   if(!l.g.length)m.push(`${v}: lägg till minst ett plagg eller ta bort ledaren.`);
   l.g.forEach(g=>{if(!g.p)m.push(`${v}: välj plagg eller ta bort raden.`);else if(DEL(P(g.p)).some((_,k)=>!g.s[k]))m.push(`${v}: välj storlek på ${P(g.p).n}.`)});
   if(l.typ==="A"&&lSum(l)>ARV)m.push(`${v}: plaggen kostar ${kr(lSum(l)-ARV)} mer än bidraget på ${kr(ARV)}.`)});
- if(c.arv.length>maxA())m.push(`${st.lag} har ${maxA()} ${maxA()===1?"arvoderad ledare":"arvoderade ledare"} i JFA:s lista, men du har valt ${c.arv.length}. Stämmer det inte? Mejla info@jarfallafa.se.`);
+ if(c.arv.length>maxA())m.push(`${st.lag} har ${maxA()} ${maxA()===1?"arvoderad ledare":"arvoderade ledare"} i JFA:s lista, men du har valt ${c.arv.length}. Stämmer det inte? Mejla enrique.castellanos@jarfallafa.se.`);
  if(c.parSum>c.pott)m.push(`Föräldratränarnas plagg kostar ${kr(c.parSum-c.pott)} mer än potten på ${kr(c.pott)}.`);
  return m}
 function spec(){const d=new Date();return{lag:st.lag,best:st.ll.trim(),ep:st.ep.trim(),datum:d.getDate()+"/"+(d.getMonth()+1)+" "+d.getFullYear(),iniPris:INI,
  notes:st.ovr.trim()?["Övrigt från beställaren: "+st.ovr.trim()]:[],
  ledare:st.L.map(l=>({namn:l.n.trim(),typ:l.typ,plagg:l.g.map(g=>{const p=P(g.p);return{art:p.n,pris:p.p,antal:+g.q||1,ini:g.i,delar:DEL(p).map((d,k)=>({namn:d.toLowerCase(),storlek:g.s[k]}))}})}))}}
-const typN=t=>t==="A"?"arvoderad ledare":"föräldratränare";
+const typN=t=>t==="A"?(iRad(st.lag)?"sportsliga rådet":"arvoderad ledare"):"föräldratränare";
+const filN=l=>l.replace(/å|ä/g,"a").replace(/ö/g,"o").replace(/[^A-Za-z0-9]+/g,"_");
 const plaggT=p=>`${p.antal} × ${p.art} (${p.delar.length>1?p.delar.map(d=>d.namn+" "+d.storlek).join(", "):p.delar[0].storlek})${p.ini?`, initialer ${p.ini}`:""}`;
 const loadScript=u=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)});
 async function excel(s){if(!window.ExcelJS)await loadScript("exceljs.min.js");
  const buf=await LedareExport.build(window.ExcelJS,s).wb.xlsx.writeBuffer();
- return new File([buf],"Kappa_ledarklader_"+s.lag+".xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+ return new File([buf],"Kappa_ledarklader_"+filN(s.lag)+".xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
 async function pdfFil(s,c,status){if(!window.jspdf)await loadScript("jspdf.umd.min.js");
  if(!window.jspdf.jsPDF.API.autoTable)await loadScript("jspdf.plugin.autotable.min.js");
  const doc=LedareExport.pdf(window.jspdf.jsPDF,s,{status,tel:st.tel.trim(),bidrag:c.bidrag,tot:c.tot,logo:document.querySelector("header img.jfa")});
- return new File([doc.output("blob")],"Kappa_ledarklader_"+s.lag+".pdf",{type:"application/pdf"})}
+ return new File([doc.output("blob")],"Kappa_ledarklader_"+filN(s.lag)+".pdf",{type:"application/pdf"})}
 function spara(fil){const a=document.createElement("a");a.href=URL.createObjectURL(fil);a.download=fil.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 const visaFel=(f,vad)=>{$("msg").innerHTML=`<div class="err" role="alert"><b>Det här behöver rättas innan du kan ${vad}:</b><ul>${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`};
 document.querySelectorAll("[data-exp]").forEach(b=>b.onclick=async()=>{
@@ -243,8 +248,8 @@ $("send").onclick=async()=>{
  try{
   const fil=await excel(s),q=JF.q,fd=new FormData();
   fd.append("formID",JF.form);fd.append("simple_spc",JF.form+"-"+JF.form);fd.append("website","");
-  const v={lag:s.lag,best:s.best,ep:s.ep,tel:st.tel.trim(),typ:[c.arv.length&&"Arvoderade ledare",c.par.length&&"Föräldratränare"].filter(Boolean).join(" + "),
-   arv:c.arv.length,sp:SP[st.lag],bidrag:c.bidrag,tot:c.tot,over:c.over,
+  const v={lag:s.lag,best:s.best,ep:s.ep,tel:st.tel.trim(),typ:[c.arv.length&&(iRad(s.lag)?RAD:"Arvoderade ledare"),c.par.length&&"Föräldratränare"].filter(Boolean).join(" + "),
+   arv:c.arv.length,sp:SP[st.lag]||"",bidrag:c.bidrag,tot:c.tot,over:c.over,
    per:s.ledare.map((l,i)=>`${l.namn} (${typN(l.typ)}), ${kr(lSum(st.L[i]))}\n`+l.plagg.map(p=>"  "+plaggT(p)).join("\n")).join("\n\n"),
    sum:LedareExport.rader(s).map(([a,,z,n,p])=>`${n} st ${a}${z==="–"||z==="se nedan"?"":", "+z}${p===null?" (ingår)":", "+kr(p)+"/st"}`).join("\n"),ovr:st.ovr.trim()};
   Object.keys(v).forEach(k=>fd.append(q[k],v[k]));fd.append(q.fil,fil,fil.name);
@@ -257,7 +262,7 @@ $("send").onclick=async()=>{
   <div class="cb"><a class="b" href="${url}" download="${fil.name}">Ladda ner som Excel</a><button class="b ghost" type="button" id="cpdf">Ladda ner som PDF</button><button class="b ghost" type="button" onclick="window.print()">Skriv ut</button></div></div>`;
   $("cpdf").onclick=async()=>{try{spara(await pdfFil(s,c,"Skickad till JFA"))}catch(e){alert("PDF-filen kunde inte skapas. Försök igen.")}};
   $("conf").scrollIntoView({behavior:"smooth",block:"start"});
- }catch(e){m.innerHTML=`<div class="err" role="alert">Det gick inte att skicka. Kontrollera internet och försök igen, eller mejla info@jarfallafa.se. Det du fyllt i finns kvar.</div>`}
+ }catch(e){m.innerHTML=`<div class="err" role="alert">Det gick inte att skicka. Kontrollera internet och försök igen, eller mejla enrique.castellanos@jarfallafa.se. Det du fyllt i finns kvar.</div>`}
  $("send").disabled=false;
 };
 </script></body></html>
