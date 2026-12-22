@@ -34,18 +34,18 @@
     rows.forEach(r => gkColors(r).forEach(c => { const k = c + "|" + (r.gs || "?"); gkLines[k] = (gkLines[k] || 0) + 1; gkTrojor++; }));
     Object.keys(gkLines).sort().forEach(k => {
       const [c, sz] = k.split("|");
-      lines.push(["Målvaktsställ", c, sz, gkLines[k], spec.gkPris - tryckLN]);
+      lines.push(["Målvaktsställ (Dovol tröja, Borgo shorts, Penao strumpor)", c, sz, gkLines[k], spec.gkPris - tryckLN]);
     });
     // tryck
     const shirts = spec.items.filter(i => i.shirt);
     const trojor = [];
     kit.forEach(r => shirts.forEach(it => trojor.push({ art: it.art + " " + it.colour.toLowerCase(), sz: r.t || "?", nr: r.r || "", namn: utanNamn(r) ? null : String(r.n).trim().toUpperCase() })));
-    rows.forEach(r => gkColors(r).forEach(c => trojor.push({ art: "Målvaktströja " + c.toLowerCase(), sz: r.gs || "?", nr: r.r || "", namn: utanNamn(r) ? null : String(r.n).trim().toUpperCase() })));
+    rows.forEach(r => gkColors(r).forEach(c => trojor.push({ art: "Dovol målvaktströja " + c.toLowerCase(), sz: r.gs || "?", nr: r.r || "", namn: utanNamn(r) ? null : String(r.n).trim().toUpperCase() })));
     const nNamn = spec.nm ? trojor.filter(t => t.namn).length : 0;
 
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet("Beställning");
-    ws.columns = [{ width: 30 }, { width: 14 }, { width: 10 }, { width: 8 }, { width: 13 }, { width: 13 }];
+    ws.columns = [{ width: 56 }, { width: 14 }, { width: 10 }, { width: 8 }, { width: 13 }, { width: 13 }];
     ws.getCell("A1").value = "Kappa matchkläder 2027 – Järfälla Football Academy – " + spec.lag;
     ws.getCell("A1").font = { bold: true, size: 13 };
     ws.getCell("A2").value = "Lagledare: " + spec.ll + " · " + spec.ep + " · beställning " + spec.datum;
