@@ -1,6 +1,6 @@
 /* JFA Kappa matchkläder 2027 – Excel i Kappas mall (samma som P2018U1).
    Används av kappa-matchklader-2027.html (webbläsare, ExcelJS) och kan köras i Node med exceljs.
-   spec = {lag, ll, ep, datum, nm, items:[{art,colour,kind:'t'|'s'|'k',ord,shirt}], rows:[{n,r,t,s,k,g,gs,go,nn}],
+   spec = {lag, ll, ep, lev (leveransadress), datum, nm, items:[{art,colour,kind:'t'|'s'|'k',ord,shirt}], rows:[{n,r,t,s,k,g,gs,go,nn}],
            gkPris, tryck:{logo,nr,namn}, discount:0.70, notes:[] }
    Priser = JFA-pris (ordinarie × 0,70) inkl. moms. Målvaktsställ = formulärets pris minus tryck (logga + ryggnummer). */
 (function (root) {
@@ -50,6 +50,7 @@
     ws.getCell("A1").font = { bold: true, size: 13 };
     ws.getCell("A2").value = "Lagledare: " + spec.ll + " · " + spec.ep + " · beställning " + spec.datum;
     ws.getCell("A2").font = { size: 9 };
+    if (spec.lev) { ws.getCell("A3").value = "Levereras till: " + spec.lev; ws.getCell("A3").font = { bold: true, size: 10 }; }
     const head = ["Artikelnamn", "Färg", "Storlek", "Antal", "À-pris (kr)", "Summa (kr)"];
     head.forEach((h, i) => {
       const c = ws.getCell(4, i + 1);

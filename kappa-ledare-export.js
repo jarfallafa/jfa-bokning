@@ -1,6 +1,6 @@
 /* JFA Kappa ledarkläder 2027 – Excel i Kappas mall (samma upplägg som kappa-export.js för matchkläderna).
    Används av kappa-ledarklader-2027.html (webbläsare, ExcelJS) och kan köras i Node med exceljs.
-   spec = {lag, best, ep, datum, iniPris, notes:[],
+   spec = {lag, best, ep, lev (leveransadress), datum, iniPris, notes:[],
            ledare:[{namn, typ, plagg:[{art, farg, pris, antal, ini, delar:[{namn, storlek}]}]}]}
    delar har ett element för vanliga plagg och fyra för Ledarpaketet. Priser inkl. moms. */
 (function (root) {
@@ -46,6 +46,7 @@
     ws.getCell("A1").font = { bold: true, size: 13 };
     ws.getCell("A2").value = "Beställare: " + spec.best + " · " + spec.ep + " · beställning " + spec.datum;
     ws.getCell("A2").font = { size: 9 };
+    if (spec.lev) { ws.getCell("A3").value = "Levereras till: " + spec.lev; ws.getCell("A3").font = { bold: true, size: 10 }; }
     huvud(ws, 4, ["Artikelnamn", "Färg", "Storlek", "Antal", "À-pris (kr)", "Summa (kr)", "Initialer (tryck)"]);
     let r = 5, tot = 0;
     rader(spec).forEach(([a, f, s, q, p, i]) => {
@@ -87,6 +88,11 @@
     doc.setFont("helvetica", "normal").setFontSize(9.5).setTextColor(60);
     doc.text(doc.splitTextToSize("Beställare: " + t([spec.best, spec.ep, info.tel].filter(Boolean).join(" · ")), 158), M, 23.5);
     doc.text("Datum: " + spec.datum + " · " + info.status, M, 33);
+    let y0 = 42;
+    if (spec.lev) {
+      const l = doc.setFont("helvetica", "bold").splitTextToSize("Levereras till: " + t(spec.lev), 182);
+      doc.setTextColor(30).text(l, M, 38.5); y0 = 43 + l.length * 4.5;
+    }
     const tabell = (rubrik, y, head, body, foot, kol) => {
       if (y > 250) { doc.addPage(); y = 18; }
       doc.setFont("helvetica", "bold").setFontSize(12).setTextColor(...G).text(rubrik, M, y);
@@ -97,7 +103,7 @@
       return doc.lastAutoTable.finalY + 10;
     };
     const hoger = { halign: "right" };
-    let y = tabell("Beställning", 42, ["Artikel", "Färg", "Storlek", "Antal", "À-pris", "Summa", "Initialer"],
+    let y = tabell("Beställning", y0, ["Artikel", "Färg", "Storlek", "Antal", "À-pris", "Summa", "Initialer"],
       rader(spec).map(([a, f, s, q, p, i]) => [t(a), f, s, q, p === null ? "ingår" : kr(p), p === null ? "" : kr(q * p), t(i)]),
       [["Totalt", "", "", "", "", kr(info.tot), ""], ["Ledarbidrag", "", "", "", "", kr(info.bidrag), ""]], { 3: hoger, 4: hoger, 5: hoger });
     y = tabell("Per ledare", y, ["Ledare", "Artikel", "Färg", "Storlek", "Antal", "Initialer"],

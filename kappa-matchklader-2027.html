@@ -61,13 +61,13 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 <p style="margin:0 0 10px;font-size:14px">Svarta och gröna ställ, strumpor och målvaktsställ levereras <b>2–3 veckor</b> efter att JFA har lagt beställningen hos Kappa. Det vita bortastället (Pojk- och Flickakademin) har längre leveranstid, <b>ca 3 månader</b>. Resten levereras som vanligt efter 2–3 veckor, och det vita stället kommer separat.</p>
 <p style="margin:12px 0 4px"><b>Så går beställningen till</b></p>
 <ol class="steps">
-<li><b>Välj ert lag</b> i listan nedan och fyll i namn, e-post och telefon till lagledaren.</li>
+<li><b>Välj ert lag</b> i listan nedan och fyll i namn, e-post och telefon till lagledaren, och leveransadressen till den ledare som tar emot kläderna.</li>
 <li><b>Välj ställ</b> – kryssa i hemmaställ, bortaställ och/eller tredje ställ. Priset per spelare räknas om direkt. <b>Pojkakademin:</b> till det vita bortastället kan laget välja vita eller svarta matchshorts – det är viktigt att lagledaren gör valet i beställningen.</li>
 <li><b>Fyll i spelarna</b> med namn (så som det ska tryckas om laget valt namntryck), ryggnummer, storlek på tröja och shorts, samt strumpor om laget valt det till bortastället eller spelaren är målvakt. Kryssa i målvaktsställ för målvakterna – varje målvakt väljer själv färger (neonorange, neongult, rött, blått), minst ett ställ är obligatoriskt. Samma storlek gäller för alla ställ.</li>
 <li><b>Kontrollera summan</b> och tryck på <b>Skicka beställningen till JFA</b>. Allt sparas i din webbläsare tills du skickar, så du kan fylla i lite i taget.</li>
 <li><b>Du får en bekräftelse</b> via mejl. Behöver något ändras skickar du in beställningen igen, och då gäller den senaste.</li>
 <li><b>JFA samlar ihop</b> alla lags beställningar och lägger dem hos Kappa.</li>
-<li><b>Vi mejlar dig</b> när kläderna är klara att hämtas.</li>
+<li><b>Kappa skickar kläderna</b> till leveransadressen i beställningen.</li>
 </ol>
 <p class="note">Frågor om matchkläder? Mejla Enrique Castellanos, som är Kappa-ansvarig: <a href="mailto:enrique.castellanos@jarfallafa.se">enrique.castellanos@jarfallafa.se</a></p>
 </section>
@@ -79,6 +79,18 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
  <div><label for="tel">Telefon</label><input id="tel" type="tel" placeholder="070-…" autocomplete="tel"></div>
 </div>
 <p class="note">Allt sparas automatiskt i den här webbläsaren, per lag, tills ni skickar in.</p>
+</section>
+
+<section id="lev" hidden>
+<h2>Leveransadress</h2>
+<p class="note" style="margin-top:0">Ledaren som tar emot kläderna. Kappa skickar hela lagets beställning till den här adressen.</p>
+<div class="top">
+ <div><label for="lvN">Mottagande ledare</label><input id="lvN" type="text" autocomplete="shipping name"></div>
+ <div><label for="lvT">Mottagarens telefon</label><input id="lvT" type="tel" autocomplete="shipping tel"></div>
+ <div><label for="lvG">Gatuadress</label><input id="lvG" type="text" autocomplete="shipping street-address"></div>
+ <div><label for="lvP">Postnummer</label><input id="lvP" type="text" inputmode="numeric" maxlength="6" autocomplete="shipping postal-code"></div>
+ <div><label for="lvO">Ort</label><input id="lvO" type="text" autocomplete="shipping address-level2"></div>
+</div>
 </section>
 
 <section id="pkg" hidden><h2>Lagets paket</h2><div class="callout" style="margin:0 0 10px"><b>Välj lagets ställ</b><br><span class="note">Kryssa i de ställ laget beställer – hemma, borta och/eller tredje ställ. Priset per spelare räknas om direkt.</span>
@@ -105,7 +117,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 <p class="note">Varje plagg med modellnamn, färg och antal per storlek, så som det beställs hos Kappa.</p>
 <label class="note" for="ovr" style="display:block;margin-top:10px">Övrigt till JFA (valfritt)</label>
 <textarea id="ovr" rows="2" style="width:100%"></textarea>
-<div class="callout"><b>Leveranstid:</b><br>• Hemmaställ, bortaställ, strumpor och målvaktsställ: <b>2–3 veckor</b> från att JFA har lagt beställningen hos Kappa.<br>• Vitt bortaställ (Pojk- och Flickakademin P2011–P2014 och F2012–F2014): <b>ca 3 månader</b>.<br>Vi skickar ett mejl till beställaren när kläderna är klara att hämtas.</div>
+<div class="callout"><b>Leveranstid:</b><br>• Hemmaställ, bortaställ, strumpor och målvaktsställ: <b>2–3 veckor</b> från att JFA har lagt beställningen hos Kappa.<br>• Vitt bortaställ (Pojk- och Flickakademin P2011–P2014 och F2012–F2014): <b>ca 3 månader</b>.<br>Kläderna skickas till leveransadressen du har fyllt i.</div>
 <button class="b" id="send">Skicka beställningen till JFA</button>
 <button class="b ghost" onclick="window.print()">Skriv ut / spara som PDF</button>
 <div id="msg"></div>
@@ -166,6 +178,11 @@ const JF={form:"263353853214052",q:{"lag": "q14_lag", "paket": "q15_paket", "epo
 const $=id=>document.getElementById(id), kr=n=>n.toLocaleString("sv-SE")+" kr";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let st={lag:"",ll:"",ep:"",tel:"",ovr:"",kH:true,kA:false,tre:"Nej",t3s:"",rows:[]};
+/* Leveransadress: en mottagande ledare per beställning */
+const LV=[["lvN","mottagande ledarens namn"],["lvT","mottagarens telefon"],["lvG","gatuadress"],["lvP","postnummer (5 siffror)"],["lvO","ort"]];
+const lv=k=>String(st[k]||"").trim();
+const lvFel=()=>LV.filter(([k])=>k==="lvP"?!/^\d{3} ?\d{2}$/.test(lv(k)):k==="lvT"?lv(k).replace(/\D/g,"").length<7:!lv(k)).map(x=>x[1]);
+const lvText=()=>`${lv("lvN")}, ${lv("lvG")}, ${lv("lvP").replace(/^(\d{3}) ?(\d{2})$/,"$1 $2")} ${lv("lvO")}, tel ${lv("lvT")}`;
 const KEY="jfa-kappa-2027-";
 function store(){try{if(st.lag)localStorage.setItem(KEY+st.lag,JSON.stringify(st))}catch(e){}}
 function load(l){try{const v=localStorage.getItem(KEY+l);if(v)return JSON.parse(v)}catch(e){}return null}
@@ -176,7 +193,7 @@ function sel(opts,v,k,i){return `<select data-k="${k}" data-i="${i}">${opts.map(
 function filled(){return st.rows.filter(r=>r.n&&r.n.trim())}
 function calc(){const p=PKG[pkgOf(st.lag)];const f=filled();const gk=f.reduce((a,r)=>a+gkN(r),0);const sh=f.length*shOf(ITEMS())+gk;const tr={logo:sh*TRYCK.logo,nr:sh*TRYCK.nr,namn:NM()?sh*TRYCK.namn:0};return{p,n:f.length,gk,sh,tr,tryck:tr.logo+tr.nr+tr.namn,pris:prisOf(),tot:f.length*prisOf()+gk*mvPris()}}
 function render(){
- const on=!!st.lag;["pkg","tiles","list","sum"].forEach(i=>$(i).hidden=!on);if(!on)return;
+ const on=!!st.lag;["lev","pkg","tiles","list","sum"].forEach(i=>$(i).hidden=!on);if(!on)return;
  const p=PKG[pkgOf(st.lag)];const Z=[""].concat(SZP[pkgOf(st.lag)]);const pk=pkgOf(st.lag);const K=KIT[pk];$("kHt").textContent=K.Ht;$("kAt").textContent=K.At;$("kAn").textContent="(tillval)";$("kH").checked=kH();$("kN").checked=NM();$("kS").checked=st.sk!==false;$("kSl").style.display=wA()?"block":"none";$("kA").checked=kA();$("kTl").style.display="block";$("kTt").textContent=pk==="Barn"?"grön Favero-matchtröja och gröna Borgo-shorts":"grön Mianto-matchtröja och gröna Miondo-shorts";$("kT").checked=isT();$("t3box").hidden=!wA();$("t3h1").textContent="Shorts till "+wName()+(pk!=="Flickor"?" (välj):":":");$("t3sr").style.display=pk!=="Flickor"?"block":"none";$("t3sv").textContent=pk==="Barn"?"Vita Borgo-shorts":"Vita Miondo-matchshorts";$("t3ss").textContent=pk==="Barn"?"Svarta träningsshorts":"Svarta Miondo-matchshorts";document.querySelectorAll("input[name=t3s]").forEach(x=>x.checked=x.value===st.t3s);$("t3sn").textContent=pk==="Barn"?"– spelarnas egna, ingen extra kostnad":kH()?"– hemmashortsen används (ingen extra kostnad)":"– köps till";$("t3sx").textContent=pk==="Flickor"?(kH()?"svarta Miondo-matchshorts (samma som hemma, ingen extra kostnad)":"svarta Miondo-matchshorts (köps till, hemmaställ ej valt)"):"";$("gal").innerHTML=fig(GALB());$("gal3").innerHTML=fig(GAL3());$("galgk").innerHTML=[["Neonorange",0],["Neongult",3],["Rött",6],["Blått",9]].map(([n,i])=>`<div style="grid-column:1/-1;font-weight:600;color:var(--g);margin:6px 0 2px">Målvaktsställ ${n} · ${mvPris()} kr</div>`+fig(GKG.slice(i,i+3))).join("");$("ptab").innerHTML=(!anyK()?"<p class='note' style='color:var(--red)'>Välj minst ett ställ ovan.</p>":!t3ok()?"<p class='note' style='color:var(--red)'>Välj shorts till bortastället för att se priset.</p>":ptab(ITEMS(),"Spelarpaket "+PN[pk]+" – "+kitNames()))+"<!--gk-->"+gkTabs();$("pkgtext").innerHTML=(!anyK()?`<b style="color:var(--red)">Välj minst ett ställ.</b>`:!t3ok()?`<b style="color:var(--red)">Välj shorts till ${wName()}.</b>`:`<b>${PN[pk]} – ${kitNames()}: ${kr(prisOf())} per spelare</b>`+(kH()?`<br>Hemmaställ (svart): ${K.Ht}. Strumpor ingår inte.`:"")+(wA()?`<br>Bortaställ (vitt): ${pk==="Barn"?"vit Dovo-tröja, "+(t3s()==="Vita"?"vita Borgo-shorts":"svarta träningsshorts"):"vit Mianto-tröja, "+(t3s()==="Vita"?"vita":"svarta")+" Miondo-shorts"}${kS()?" och vita Penao-strumpor":", utan strumpor"}. ${pk==="Barn"?"Leveranstid 2–3 veckor.":"<b>Leveranstid ca 3 månader.</b>"}`:"")+(isT()?`<br>Tredje ställ (grönt): ${pk==="Barn"?"grön Favero-tröja och gröna Borgo-shorts":"grön Mianto-tröja och gröna Miondo-shorts"}. Leveranstid 2–3 veckor.`:""))+(pk!=="Barn"?"<br><b>Leveranstid 2–3 veckor</b> för hemmaställ, "+"grönt tredje ställ, "+"strumpor och målvaktsställ, <b>ca 3 månader</b> för det vita bortastället.":"<br><b>Leveranstid 2–3 veckor</b> för hemma- och bortaställ, strumpor och målvaktsställ.")+"<br>Målvaktsställ (långärmad tröja, shorts, strumpor): välj fritt bland fyra färger, minst ett ställ per målvakt, 580 kr per ställ (650 kr med namntryck).<br><span class='note'>Alla priser inkl. moms. Sponsortryck kan tillkomma.</span>";
  [["hT","t"],["hS","s"],["hK","k"]].forEach(([id,k])=>{const a=PLAGG().filter(x=>x.kind===k).map(x=>x.m.split(" ")[0]+" "+x.c);$(id).textContent=a.length?"("+a.join(", ")+")":k==="k"?"(bara målvakt)":""});$("rows").innerHTML=st.rows.map((r,i)=>`<tr><td class="nr">${i+1}</td><td class="nm"><input data-k="n" data-i="${i}" value="${esc(r.n||"")}" placeholder="Namn"></td><td><input data-k="r" data-i="${i}" value="${esc(r.r||"")}" inputmode="numeric" style="min-width:56px"></td><td>${sel(Z,r.t||"","t",i)}</td><td>${sel(Z,r.s||"","s",i)}</td><td>${sel([""].concat(SK),r.k||"","k",i).replace("<select ",needK(r)?"<select ":`<select disabled title="Inga strumpor i beställningen" `)}</td><td><details class="gkd"><summary id="gks${i}">${gkSum(r)}</summary><div class="gkl">${GKC.map((c,j)=>`<label class="gkc"><input type="checkbox" data-gk="${j}" data-i="${i}"${gkHas(r,j)?" checked":""}> ${c}</label>`).join("")}</div></details></td><td>${sel([""].concat(SZ),r.gs||"","gs",i)}</td><td><div class="ra"><button class="x cl" data-clr="${i}" title="Töm raden">Töm</button><button class="x" data-del="${i}" title="Ta bort raden">Ta bort</button></div></td></tr>`).join("");
  window.markDup&&window.markDup();
@@ -188,11 +205,11 @@ function upd(){
  const f=filled();const h="<tr><th>Modell</th><th>Färg</th><th>Storlekar (antal)</th><th>Totalt</th></tr>"+plaggSum().map(x=>`<tr><td>${x.m}</td><td>${x.c}</td><td>${x.z.map(z=>z[0]+": "+z[1]).join(" · ")}</td><td>${x.n}</td></tr>`).join("");
  $("sizes").innerHTML=h;store();
 }
-function setLag(l){st.lag=l;st.kH=true;st.kA=false;st.tre="Nej";st.t3s="";st.sk=true;const s=load(l);if(s){if(s.borta==="Vitt"&&!s.tre){s.tre="Ja";s.t3s=s.vshorts||""}st=Object.assign(st,s,{lag:l})}else st.rows=[];while(st.rows.length<Math.max(20,cnt(l)))st.rows.push({});["ll","ep","tel","ovr"].forEach(k=>$(k).value=st[k]||"");$("msg").innerHTML="";render()}
+function setLag(l){st.lag=l;st.kH=true;st.kA=false;st.tre="Nej";st.t3s="";st.sk=true;const s=load(l);if(s){if(s.borta==="Vitt"&&!s.tre){s.tre="Ja";s.t3s=s.vshorts||""}st=Object.assign(st,s,{lag:l})}else st.rows=[];while(st.rows.length<Math.max(20,cnt(l)))st.rows.push({});["ll","ep","tel","ovr",...LV.map(x=>x[0])].forEach(k=>$(k).value=st[k]||"");$("msg").innerHTML="";render()}
 $("lag").onchange=e=>setLag(e.target.value);
 $("kN").onchange=e=>{st.nm=e.target.checked;store();render()};$("kS").onchange=e=>{st.sk=e.target.checked;store();render()};$("kH").onchange=e=>{st.kH=e.target.checked;store();render()};$("kA").onchange=e=>{st.kA=e.target.checked;store();render()};$("kT").onchange=e=>{st.tre=e.target.checked?"Ja":"Nej";store();render()};
 document.querySelectorAll("input[name=t3s]").forEach(x=>x.onchange=()=>{st.t3s=x.value;store();render()});
-["ll","ep","tel","ovr"].forEach(k=>$(k).oninput=e=>{st[k]=e.target.value;store()});
+["ll","ep","tel","ovr",...LV.map(x=>x[0])].forEach(k=>$(k).oninput=e=>{st[k]=e.target.value;store()});
 const normNr=v=>String(v||"").replace(/\D/g,"").replace(/^0+(?=\d)/,"").slice(0,2);
 window.dupNrs=function(){const seen={},d=new Set();st.rows.forEach((r,i)=>{const n=normNr(r.r);if(!n)return;if(n in seen){d.add(n)}else seen[n]=i});return d}
 window.markDup=function(){const d=dupNrs();document.querySelectorAll('#rows input[data-k="r"]').forEach(x=>{const on=d.has(normNr(x.value));x.classList.toggle("dup",on);x.setAttribute("aria-invalid",on?"true":"false")});const m=$("dupmsg");if(d.size){m.textContent="Ryggnummer "+[...d].join(", ")+" finns redan i laget. Varje spelare måste ha ett eget nummer.";m.hidden=false}else m.hidden=true}
@@ -215,12 +232,12 @@ function showConf({c,list,sz}){
  const ts=d.toLocaleString("sv-SE",{dateStyle:"long",timeStyle:"short"});
  const lev=(wA()&&pkgOf(st.lag)!=="Barn")?"2–3 veckor (vita bortastället ca 3 månader)":"2–3 veckor";
  const rows=filled().map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n||"")}</td><td>${esc(r.r||"")}</td><td>${NM()?esc(r.n||""):"Nej"}</td><td>${plaggOf(r).map(esc).join("<br>").replace(/ \| /g,"<br>")}</td></tr>`).join("");
- const txt=`BEKRÄFTELSE – JFA matchkläder (Kappa)\nOrdernummer: ${nr}\nSkickad: ${ts}\nLag: ${st.lag}\nBeställare: ${st.ll} (${st.ep})\nStäll: ${kitNames()}\nSpelare: ${c.n}  Målvaktsställ: ${c.gk}\nTotalt: ${kr(c.tot)} inkl. tryck – betalas av laget\nLeveranstid: ${lev}\n\nSPELARE\n${list}\n\nSTORLEKAR\n${sz}`;
+ const txt=`BEKRÄFTELSE – JFA matchkläder (Kappa)\nOrdernummer: ${nr}\nSkickad: ${ts}\nLag: ${st.lag}\nBeställare: ${st.ll} (${st.ep})\nStäll: ${kitNames()}\nSpelare: ${c.n}  Målvaktsställ: ${c.gk}\nTotalt: ${kr(c.tot)} inkl. tryck – betalas av laget\nLeveranstid: ${lev}\nLevereras till: ${lvText()}\n\nSPELARE\n${list}\n\nSTORLEKAR\n${sz}`;
  window._confTxt=txt;window._confNr=nr;try{window._kspec=kappaSpec()}catch(e){window._kspec=null}
  try{localStorage.setItem("jfa_kappa_senaste",JSON.stringify({nr,ts,lag:st.lag,txt}))}catch(e){}
  $("msg").innerHTML=`<div class="conf" id="conf">
  <div class="ch"><div style="font-size:30px">✅</div><div><b style="font-size:18px">Tack – beställningen är mottagen!</b><br>En bekräftelse skickas även till <b>${esc(st.ep)}</b>.</div></div>
- <div class="cg"><div><span>Ordernummer</span><b>${nr}</b></div><div><span>Skickad</span><b>${ts}</b></div><div><span>Lag</span><b>${esc(st.lag)}</b></div><div><span>Beställare</span><b>${esc(st.ll)}</b></div><div><span>Ställ</span><b>${esc(kitNames())}</b></div><div><span>Spelare / målvaktsställ</span><b>${c.n} / ${c.gk}</b></div><div><span>Totalt inkl. tryck (betalas av laget)</span><b>${kr(c.tot)}</b></div><div><span>Leveranstid</span><b>${lev}</b></div></div>
+ <div class="cg"><div><span>Ordernummer</span><b>${nr}</b></div><div><span>Skickad</span><b>${ts}</b></div><div><span>Lag</span><b>${esc(st.lag)}</b></div><div><span>Beställare</span><b>${esc(st.ll)}</b></div><div><span>Ställ</span><b>${esc(kitNames())}</b></div><div><span>Spelare / målvaktsställ</span><b>${c.n} / ${c.gk}</b></div><div><span>Totalt inkl. tryck (betalas av laget)</span><b>${kr(c.tot)}</b></div><div><span>Leveranstid</span><b>${lev}</b></div><div><span>Levereras till</span><b>${esc(lvText())}</b></div></div>
  <table class="ct"><tr><th>#</th><th>Namn</th><th>Ryggnummer</th><th>Namn på ryggen</th><th>Plagg (modell, färg, storlek)</th></tr>${rows}</table>
  <p style="font-size:13px;margin:10px 0">Spara bekräftelsen. Behöver något ändras – skicka in igen, så gäller den senaste beställningen, eller mejla <b>enrique.castellanos@jarfallafa.se</b> och ange ordernumret.</p>
  <div class="cb"><button class="b" onclick="window.print()">Skriv ut / spara som PDF</button><button class="b ghost" onclick="dlConf()">Ladda ner som textfil</button><button class="b ghost" onclick="dlXlsx()">Ladda ner Excel (Kappas mall)</button><a class="b ghost" href="mailto:${encodeURIComponent(st.ep)}?subject=${encodeURIComponent("Bekräftelse "+nr+" – JFA matchkläder")}&body=${encodeURIComponent(txt)}">Mejla en kopia</a></div></div>`;
@@ -230,7 +247,7 @@ function kappaSpec(){
  const col={Svarta:"Svart",Svart:"Svart",Vita:"Vit",Vit:"Vit",Gröna:"Grön",Grön:"Grön"};
  const items=ITEMS().map(([k,n,d,o,sh])=>{const m=d.toLowerCase();const kind=m.includes("strumpor")?"k":m.includes("shorts")?"s":"t";const c=d.split(" ")[0];const typ=kind==="k"?"strumpor":kind==="s"?"matchshorts":"matchtröja";return{art:n+" "+typ,colour:col[c]||c,kind,ord:o,shirt:!!sh}});
  const d=new Date();
- return{lag:st.lag,ll:st.ll.trim(),ep:st.ep.trim(),datum:d.getDate()+"/"+(d.getMonth()+1)+" "+d.getFullYear(),nm:NM(),gkPris:mvPris()-(NM()?TRYCK.namn:0),items,
+ return{lag:st.lag,ll:st.ll.trim(),ep:st.ep.trim(),lev:lvText(),datum:d.getDate()+"/"+(d.getMonth()+1)+" "+d.getFullYear(),nm:NM(),gkPris:mvPris()-(NM()?TRYCK.namn:0),items,
   rows:filled().map(r=>({n:r.n,r:r.r,t:r.t,s:r.s,k:kS()?r.k:"",g:r.g,gs:r.gs})),notes:plaggSum().filter(x=>x.m==="Penao målvaktsstrumpor").map(x=>`${x.m}, ${x.c}: ${x.z.map(z=>z[0]+" "+z[1]+" par").join(", ")} (ingår i målvaktsstället)`).concat(st.ovr&&st.ovr.trim()?["Övrigt från lagledaren: "+st.ovr.trim()]:[])};
 }
 function loadScript(u){return new Promise((ok,no)=>{const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=no;document.head.appendChild(x)})}
@@ -245,15 +262,15 @@ async function dlXlsx(){
 function dlConf(){const b=new Blob([window._confTxt],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=window._confNr+".txt";a.click();}
 $("send").onclick=async()=>{
  const m=$("msg");m.innerHTML="";const {c,list,sz}=text();
- const miss=[];if(!st.ll.trim())miss.push("lagledarens namn");if(!st.ep.trim())miss.push("e-post");if(!c.n)miss.push("minst en spelare");if(!anyK())miss.push("minst ett ställ (hemma, borta eller tredje)");if(!t3ok())miss.push("val av shorts till bortastället");
+ const miss=[];if(!st.ll.trim())miss.push("lagledarens namn");if(!st.ep.trim())miss.push("e-post");{const l=lvFel();if(l.length)miss.push("leveransadress ("+l.join(", ")+")")}if(!c.n)miss.push("minst en spelare");if(!anyK())miss.push("minst ett ställ (hemma, borta eller tredje)");if(!t3ok())miss.push("val av shorts till bortastället");
  const nos=filled().filter(r=>!r.t||!r.s||(needK(r)&&!r.k)||(r.g&&!r.gs)).length;
  if(miss.length){m.innerHTML=`<div class="err">Fyll i ${miss.join(", ")}.</div>`;return}
  const dd=[...window.dupNrs()];if(dd.length){m.innerHTML=`<div class="err">Ryggnummer ${dd.join(", ")} förekommer flera gånger. Ändra så att varje spelare har ett eget nummer.</div>`;window.markDup();return}
  if(nos&&!confirm(`${nos} spelare saknar någon storlek. Skicka ändå?`))return;
- if(!confirm(`Skicka beställningen för ${st.lag}: ${c.n} spelare, ${c.gk} målvaktsställ, totalt ${kr(c.tot)} inkl. tryck, som betalas av laget?`))return;
+ if(!confirm(`Skicka beställningen för ${st.lag}: ${c.n} spelare, ${c.gk} målvaktsställ, totalt ${kr(c.tot)} inkl. tryck, som betalas av laget?\n\nLevereras till: ${lvText()}`))return;
  const fd=new FormData();const q=JF.q;fd.append("formID",JF.form);fd.append("simple_spc",JF.form+"-"+JF.form);fd.append("website","");
  fd.append(q.lag,st.lag);fd.append(q.paket,pkgOf(st.lag));{const nm=st.ll.trim().split(/\s+/);fd.append("q4_q4_fullname2[first]",nm.shift()||"");fd.append("q4_q4_fullname2[last]",nm.join(" ")||"-");}fd.append(q.epost,st.ep.trim());fd.append(q.tel,st.tel.trim());
- fd.append(q.antal,c.n);fd.append(q.mv,c.gk);fd.append(q.tot,c.tot);fd.append(q.best,list);fd.append(q.sz,sz);fd.append(q.ovr,"VALDA STÄLL: "+kitNames()+" ("+kr(prisOf())+"/spelare)\nNAMNTRYCK: "+(NM()?"JA (70 kr/tröja)":"NEJ")+"\nTRYCK: "+c.sh+" tröjor – JFA-logga "+kr(c.tr.logo)+", ryggnummer "+kr(c.tr.nr)+", namn "+(NM()?kr(c.tr.namn):"nej")+" (tryck totalt "+kr(c.tryck)+" – ingår i totalsumman och betalas av laget)\nSTRUMPOR: "+(kS()?"JA – vita till bortastället":"NEJ")+"\n"+(kH()?"HEMMA: "+KIT[pkgOf(st.lag)].Ht+" (leverans 2–3 veckor)\n":"")+(kA()&&!wA()?"BORTA: "+KIT[pkgOf(st.lag)].At+" (leverans 2–3 veckor)\n":"")+(isT()?"TREDJE (GRÖNT): "+(pkgOf(st.lag)==="Barn"?"grön Favero-matchtröja + gröna Borgo-shorts":"grön Mianto-matchtröja + gröna Miondo-shorts")+" (leverans 2–3 veckor)\n":"")+(wA()?"BORTA (VITT): "+(pkgOf(st.lag)==="Barn"?"vit Dovo-matchtröja + "+(t3s()==="Vita"?"vita Borgo-shorts":"svarta träningsshorts (egna)"):"vit Mianto-matchtröja + "+(t3s()==="Vita"?"vita":"svarta")+" Miondo-shorts")+" + "+(kS()?"vita Penao-strumpor":"inga strumpor beställda")+(pkgOf(st.lag)==="Barn"?" (leverans 2–3 veckor)":" (leverans ca 3 mån)")+"\n":"")+(st.ovr||""));
+ fd.append(q.antal,c.n);fd.append(q.mv,c.gk);fd.append(q.tot,c.tot);fd.append(q.best,list);fd.append(q.sz,sz);fd.append(q.ovr,"LEVERERAS TILL: "+lvText()+"\nVALDA STÄLL: "+kitNames()+" ("+kr(prisOf())+"/spelare)\nNAMNTRYCK: "+(NM()?"JA (70 kr/tröja)":"NEJ")+"\nTRYCK: "+c.sh+" tröjor – JFA-logga "+kr(c.tr.logo)+", ryggnummer "+kr(c.tr.nr)+", namn "+(NM()?kr(c.tr.namn):"nej")+" (tryck totalt "+kr(c.tryck)+" – ingår i totalsumman och betalas av laget)\nSTRUMPOR: "+(kS()?"JA – vita till bortastället":"NEJ")+"\n"+(kH()?"HEMMA: "+KIT[pkgOf(st.lag)].Ht+" (leverans 2–3 veckor)\n":"")+(kA()&&!wA()?"BORTA: "+KIT[pkgOf(st.lag)].At+" (leverans 2–3 veckor)\n":"")+(isT()?"TREDJE (GRÖNT): "+(pkgOf(st.lag)==="Barn"?"grön Favero-matchtröja + gröna Borgo-shorts":"grön Mianto-matchtröja + gröna Miondo-shorts")+" (leverans 2–3 veckor)\n":"")+(wA()?"BORTA (VITT): "+(pkgOf(st.lag)==="Barn"?"vit Dovo-matchtröja + "+(t3s()==="Vita"?"vita Borgo-shorts":"svarta träningsshorts (egna)"):"vit Mianto-matchtröja + "+(t3s()==="Vita"?"vita":"svarta")+" Miondo-shorts")+" + "+(kS()?"vita Penao-strumpor":"inga strumpor beställda")+(pkgOf(st.lag)==="Barn"?" (leverans 2–3 veckor)":" (leverans ca 3 mån)")+"\n":"")+(st.ovr||""));
  $("send").disabled=true;
  try{await fetch("https://submit.jotform.com/submit/"+JF.form+"/",{method:"POST",mode:"no-cors",body:fd});
   showConf({c,list,sz});
