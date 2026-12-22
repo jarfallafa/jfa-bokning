@@ -93,6 +93,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 
 <section><h2>Ledare och plagg</h2>
 <div id="spbox" class="callout" hidden><span id="spt"></span></div>
+<div id="nob" class="callout" hidden>Laget har ännu ingen ledare med ledarbidrag i JFA:s lista. Mejla <a href="mailto:info@jarfallafa.se">info@jarfallafa.se</a> så hjälper vi dig.</div>
 <div id="leds"></div>
 <button class="b ghost" id="addL" type="button">+ Lägg till ledare</button>
 </section>
@@ -111,6 +112,8 @@ const LAG=[["Flickakademin",["F2012","F2013","F2014"]],["Pojkakademin",["P2011",
 const ARV=2200, PER=300, INI=40, RAB=.3;
 /* Antal spelare per lag i 360Player, avläst 22 december 2026 */
 const SPD="22 december 2026", SP={F2012:13,F2013:17,F2014:11,P2011:18,P2012:25,P2013A:21,P2013U:22,P2014A:17,P2014U:21,P2015A:10,P2015U:10,P2016U1:18,P2016U2:6,P2017U1:21,P2017U2:6,P2018U1:9,P2018U2:7,P2018U3:6,P2019:8};
+/* Högsta antal arvoderade ledare per lag 2027 */
+const AL={P2011:2,P2012:2,P2013A:1,P2013U:2,P2014A:2,P2015U:1,P2016U1:1,P2018U3:1,F2012:1,F2013:2}, maxA=()=>AL[st.lag]||0;
 /* Lag som har föräldratränare 2027 */
 const FT=["F2014","P2013A","P2014A","P2015A","P2016U1","P2017U1","P2018U1","P2018U2","P2018U3","P2019"];
 const A=["S","M","L","XL","2XL","3XL","4XL"], U=["14 år"].concat(A);
@@ -152,9 +155,10 @@ const kvar=n=>n<0?`<b class="neg">${kr(-n)} över bidraget</b>`:`<b class="pos">
 
 function render(){
  $("form").hidden=!st.lag;if(!st.lag)return;
+ const nob=!maxA()&&!FT.includes(st.lag);$("nob").hidden=!nob;$("leds").hidden=$("addL").hidden=$("send").disabled=nob;
  $("leds").innerHTML=st.L.map((l,i)=>`<div class="led"><div class="lh">
   <div><label for="n${i}">Ledarens namn</label><input id="n${i}" data-f="n" data-i="${i}" value="${esc(l.n)}"></div>
-  <div><label for="t${i}">Ledaren är</label><select id="t${i}" data-f="typ" data-i="${i}"><option value="">Välj …</option><option value="A"${l.typ==="A"?" selected":""}>Arvoderad ledare</option>${FT.includes(st.lag)?`<option value="F"${l.typ==="F"?" selected":""}>Föräldratränare</option>`:""}</select></div>
+  <div><label for="t${i}">Ledaren är</label><select id="t${i}" data-f="typ" data-i="${i}"><option value="">Välj …</option>${maxA()?`<option value="A"${l.typ==="A"?" selected":""}>Arvoderad ledare</option>`:""}${FT.includes(st.lag)?`<option value="F"${l.typ==="F"?" selected":""}>Föräldratränare</option>`:""}</select></div>
   <button class="x" type="button" data-delL="${i}">Ta bort ledare</button></div>
   ${l.g.map((g,j)=>rad(g,i,j)).join("")}
   <div class="lf"><button class="b ghost sm" type="button" data-addG="${i}">+ Lägg till plagg</button><span id="s${i}"></span></div></div>`).join("");
@@ -176,7 +180,7 @@ function upd(){const er=document.querySelector("#msg .err");if(er)er.remove();
  store();
 }
 $("gal").innerHTML=PROD.map(p=>`<figure><img src="${IMG[p.id]}" alt="${p.n}" loading="lazy"><figcaption><b>${p.n}</b>${p.d}<span class="pr"><s>${kr(p.o)}</s> <b>${kr(p.p)}</b></span></figcaption></figure>`).join("");
-$("lag").onchange=e=>{const l=e.target.value,k={ll:st.ll,ep:st.ep,tel:st.tel},s=l&&load(l);st=s||{lag:l,...k,ovr:"",L:[tom()]};if(!FT.includes(l))st.L.forEach(x=>{if(x.typ==="F")x.typ=""});["ll","ep","tel","ovr"].forEach(x=>$(x).value=st[x]||"");$("msg").innerHTML="";render()};
+$("lag").onchange=e=>{const l=e.target.value,k={ll:st.ll,ep:st.ep,tel:st.tel},s=l&&load(l);st=s||{lag:l,...k,ovr:"",L:[tom()]};st.L.forEach(x=>{if(x.typ==="F"&&!FT.includes(l)||x.typ==="A"&&!AL[l])x.typ=""});["ll","ep","tel","ovr"].forEach(x=>$(x).value=st[x]||"");$("msg").innerHTML="";render()};
 ["ll","ep","tel","ovr"].forEach(k=>$(k).oninput=e=>{st[k]=e.target.value;store()});
 $("addL").onclick=()=>{st.L.push(tom());render();$("n"+(st.L.length-1)).focus()};
 $("leds").addEventListener("input",e=>{const t=e.target,d=t.dataset;
@@ -202,6 +206,7 @@ function fel(){const m=[],c=calc();
   if(!l.g.length)m.push(`${v}: lägg till minst ett plagg eller ta bort ledaren.`);
   l.g.forEach(g=>{if(!g.p)m.push(`${v}: välj plagg eller ta bort raden.`);else if(DEL(P(g.p)).some((_,k)=>!g.s[k]))m.push(`${v}: välj storlek på ${P(g.p).n}.`)});
   if(l.typ==="A"&&lSum(l)>ARV)m.push(`${v}: plaggen kostar ${kr(lSum(l)-ARV)} mer än bidraget på ${kr(ARV)}.`)});
+ if(c.arv.length>maxA())m.push(`${st.lag} har ${maxA()} ${maxA()===1?"arvoderad ledare":"arvoderade ledare"} i JFA:s lista, men du har valt ${c.arv.length}. Stämmer det inte? Mejla info@jarfallafa.se.`);
  if(c.parSum>c.pott)m.push(`Föräldratränarnas plagg kostar ${kr(c.parSum-c.pott)} mer än potten på ${kr(c.pott)}.`);
  return m}
 function spec(){const d=new Date();return{lag:st.lag,best:st.ll.trim(),ep:st.ep.trim(),datum:d.getDate()+"/"+(d.getMonth()+1)+" "+d.getFullYear(),iniPris:INI,
