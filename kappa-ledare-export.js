@@ -1,34 +1,35 @@
 /* JFA Kappa ledarkläder 2027 – Excel i Kappas mall (samma upplägg som kappa-export.js för matchkläderna).
    Används av kappa-ledarklader-2027.html (webbläsare, ExcelJS) och kan köras i Node med exceljs.
    spec = {lag, best, ep, datum, iniPris, notes:[],
-           ledare:[{namn, typ, plagg:[{art, pris, antal, ini, delar:[{namn, storlek}]}]}]}
+           ledare:[{namn, typ, plagg:[{art, farg, pris, antal, ini, delar:[{namn, storlek}]}]}]}
    delar har ett element för vanliga plagg och fyra för Ledarpaketet. Priser inkl. moms. */
 (function (root) {
   const SZ = ["14 år", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"];
-  const FARG = "Svart", KR = '#,##0.00 "kr"';
+  const KR = '#,##0.00 "kr"';
   const plaggNamn = (p, d) => p.delar.length > 1 ? p.art + " – " + d.namn : p.art;
 
-  // Rader till fliken Beställning: [artikel, färg, storlek, antal, à-pris]
+  // Rader till fliken Beställning: [artikel, färg, storlek, antal, à-pris, initialer]
+  const iniT = m => [...m].map(([i, n]) => n > 1 ? i + " ×" + n : i).join(", ");
   function rader(spec) {
     const enkla = new Map(), paket = new Map(), delar = new Map();
     let ini = 0;
-    const plus = (m, k, n, v) => { const x = m.get(k) || { ...v, antal: 0 }; x.antal += n; m.set(k, x); };
+    const plus = (m, k, n, v, i) => { const x = m.get(k) || { ...v, antal: 0, ini: new Map() }; x.antal += n; if (i) x.ini.set(i, (x.ini.get(i) || 0) + n); m.set(k, x); };
     spec.ledare.forEach(l => l.plagg.forEach(p => {
       if (p.ini) ini += p.antal;
       if (p.delar.length > 1) {
-        plus(paket, p.art, p.antal, { art: p.art, pris: p.pris });
-        p.delar.forEach((d, i) => plus(delar, i + "|" + d.storlek, p.antal, { art: plaggNamn(p, d), i, sz: d.storlek }));
+        plus(paket, p.art, p.antal, { art: p.art, farg: p.farg, pris: p.pris }, p.ini);
+        p.delar.forEach((d, i) => plus(delar, i + "|" + d.storlek, p.antal, { art: plaggNamn(p, d), farg: p.farg, i, sz: d.storlek }));
       } else {
         const sz = p.delar[0].storlek;
-        plus(enkla, p.art + "|" + sz, p.antal, { art: p.art, sz, pris: p.pris });
+        plus(enkla, p.art + "|" + sz, p.antal, { art: p.art, farg: p.farg, sz, pris: p.pris }, p.ini);
       }
     }));
     const ix = s => { const i = SZ.indexOf(s); return i < 0 ? 99 : i; };
     const ut = [];
-    paket.forEach(x => ut.push([x.art + " (4 plagg)", FARG, "se nedan", x.antal, x.pris]));
-    [...delar.values()].sort((a, b) => a.i - b.i || ix(a.sz) - ix(b.sz)).forEach(x => ut.push([x.art, FARG, x.sz, x.antal, null]));
-    [...enkla.values()].sort((a, b) => a.art.localeCompare(b.art, "sv") || ix(a.sz) - ix(b.sz)).forEach(x => ut.push([x.art, FARG, x.sz, x.antal, x.pris]));
-    if (ini) ut.push(["Tryck initialer", "–", "–", ini, spec.iniPris]);
+    paket.forEach(x => ut.push([x.art + " (4 plagg)", x.farg, "se nedan", x.antal, x.pris, iniT(x.ini)]));
+    [...delar.values()].sort((a, b) => a.i - b.i || ix(a.sz) - ix(b.sz)).forEach(x => ut.push([x.art, x.farg, x.sz, x.antal, null, ""]));
+    [...enkla.values()].sort((a, b) => a.art.localeCompare(b.art, "sv") || ix(a.sz) - ix(b.sz)).forEach(x => ut.push([x.art, x.farg, x.sz, x.antal, x.pris, iniT(x.ini)]));
+    if (ini) ut.push(["Tryck initialer", "–", "–", ini, spec.iniPris, ""]);
     return ut;
   }
 
@@ -40,14 +41,15 @@
       c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1F1F1F" } };
     });
     const ws = wb.addWorksheet("Beställning");
-    ws.columns = [{ width: 34 }, { width: 14 }, { width: 11 }, { width: 8 }, { width: 13 }, { width: 13 }];
+    ws.columns = [{ width: 40 }, { width: 14 }, { width: 11 }, { width: 8 }, { width: 13 }, { width: 13 }, { width: 22 }];
     ws.getCell("A1").value = "Kappa ledarkläder 2027 – Järfälla Football Academy – " + spec.lag;
     ws.getCell("A1").font = { bold: true, size: 13 };
     ws.getCell("A2").value = "Beställare: " + spec.best + " · " + spec.ep + " · beställning " + spec.datum;
     ws.getCell("A2").font = { size: 9 };
-    huvud(ws, 4, ["Artikelnamn", "Färg", "Storlek", "Antal", "À-pris (kr)", "Summa (kr)"]);
+    huvud(ws, 4, ["Artikelnamn", "Färg", "Storlek", "Antal", "À-pris (kr)", "Summa (kr)", "Initialer (tryck)"]);
     let r = 5, tot = 0;
-    rader(spec).forEach(([a, f, s, q, p]) => {
+    rader(spec).forEach(([a, f, s, q, p, i]) => {
+      ws.getCell(r, 7).value = i || null;
       [a, f, s, q].forEach((v, i) => { ws.getCell(r, i + 1).value = v; });
       if (p === null) ws.getCell(r, 5).value = "ingår";
       else {
@@ -65,11 +67,11 @@
     });
 
     const wl = wb.addWorksheet("Ledare");
-    wl.columns = [{ width: 26 }, { width: 34 }, { width: 11 }, { width: 8 }, { width: 18 }];
-    huvud(wl, 1, ["Ledare", "Artikelnamn", "Storlek", "Antal", "Initialer (tryck)"]);
+    wl.columns = [{ width: 26 }, { width: 40 }, { width: 12 }, { width: 11 }, { width: 8 }, { width: 18 }];
+    huvud(wl, 1, ["Ledare", "Artikelnamn", "Färg", "Storlek", "Antal", "Initialer (tryck)"]);
     let k = 2;
     spec.ledare.forEach(l => l.plagg.forEach(p => p.delar.forEach(d => {
-      [l.namn, plaggNamn(p, d), d.storlek, p.antal, p.ini || "–"].forEach((v, i) => { wl.getCell(k, i + 1).value = v; });
+      [l.namn, plaggNamn(p, d), p.farg, d.storlek, p.antal, p.ini || "–"].forEach((v, i) => { wl.getCell(k, i + 1).value = v; });
       k++;
     })));
     return { wb, summa: tot };
@@ -95,17 +97,17 @@
       return doc.lastAutoTable.finalY + 10;
     };
     const hoger = { halign: "right" };
-    let y = tabell("Beställning", 42, ["Artikel", "Färg", "Storlek", "Antal", "À-pris", "Summa"],
-      rader(spec).map(([a, f, s, q, p]) => [t(a), f, s, q, p === null ? "ingår" : kr(p), p === null ? "" : kr(q * p)]),
-      [["Totalt", "", "", "", "", kr(info.tot)], ["Ledarbidrag", "", "", "", "", kr(info.bidrag)]], { 3: hoger, 4: hoger, 5: hoger });
-    y = tabell("Per ledare", y, ["Ledare", "Artikel", "Storlek", "Antal", "Initialer"],
-      spec.ledare.flatMap(l => l.plagg.flatMap(p => p.delar.map(d => [t(l.namn), t(plaggNamn(p, d)), d.storlek, p.antal, t(p.ini) || "–"]))), undefined, { 3: hoger });
+    let y = tabell("Beställning", 42, ["Artikel", "Färg", "Storlek", "Antal", "À-pris", "Summa", "Initialer"],
+      rader(spec).map(([a, f, s, q, p, i]) => [t(a), f, s, q, p === null ? "ingår" : kr(p), p === null ? "" : kr(q * p), t(i)]),
+      [["Totalt", "", "", "", "", kr(info.tot), ""], ["Ledarbidrag", "", "", "", "", kr(info.bidrag), ""]], { 3: hoger, 4: hoger, 5: hoger });
+    y = tabell("Per ledare", y, ["Ledare", "Artikel", "Färg", "Storlek", "Antal", "Initialer"],
+      spec.ledare.flatMap(l => l.plagg.flatMap(p => p.delar.map(d => [t(l.namn), t(plaggNamn(p, d)), p.farg, d.storlek, p.antal, t(p.ini) || "–"]))), undefined, { 4: hoger });
     const noter = ["Priser enligt JFA:s klubbshop hos Kappa med 30 % klubbrabatt avdragen, inkl. moms."].concat(spec.notes || []);
     doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(60);
     const nr = noter.flatMap(n => doc.splitTextToSize(t(n), 182));
     nr.forEach(n => { if (y > 280) { doc.addPage(); y = 18; } doc.text(n, M, y); y += 4.5; });
     return doc;
   }
-  const api = { build, rader, pdf };
+  const api = { build, rader, pdf, plaggNamn };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LedareExport = api;
 })(typeof window !== "undefined" ? window : globalThis);
