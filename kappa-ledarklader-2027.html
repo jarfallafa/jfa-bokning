@@ -204,7 +204,7 @@ function rad(g,i,j){const p=P(g.p),at=`data-i="${i}" data-j="${j}"`;
  <div class="w"><label for="p${i}_${j}">Plagg</label><select id="p${i}_${j}" data-g="p" ${at}><option value="">Välj plagg …</option>${PROD.map(x=>`<option value="${x.id}"${x.id===g.p?" selected":""}>${x.n} – ${x.delar?x.delar.length+" plagg":x.d.split(",")[0].toLowerCase()} (${kr(x.p)})</option>`).join("")}</select></div>
  ${p?DEL(p).map((d,k)=>`<div><label for="z${i}_${j}_${k}">${p.delar?`${d} ${p.mod[k]}`:"Storlek"}</label><select id="z${i}_${j}_${k}" data-g="s" data-k="${k}" ${at}><option value="">Storlek …</option>${p.s.map(s=>`<option${g.s[k]===s?" selected":""}>${s}</option>`).join("")}</select></div>`).join("")+
  `<div><label for="i${i}_${j}">Initialer +${INI} kr</label><input id="i${i}_${j}" data-g="i" ${at} value="${esc(g.i)}" maxlength="3" placeholder="Valfritt"></div>
- <div><label for="q${i}_${j}">Antal</label><select id="q${i}_${j}" data-g="q" ${at}>${[1,2,3,4,5].map(n=>`<option${+g.q===n?" selected":""}>${n}</option>`).join("")}</select></div>`:""}
+ <div><label for="q${i}_${j}">${p.delar?"Antal paket":"Antal"}</label><select id="q${i}_${j}" data-g="q" ${at}>${[1,2,3,4,5].map(n=>`<option${+g.q===n?" selected":""}>${n}</option>`).join("")}</select>${p.delar?`<small class="note" style="display:block;margin:4px 0 0">${p.delar.length} plagg ingår i varje paket</small>`:""}</div>`:""}
  ${p?`<div class="w note" style="margin:0">Modell: <b>${p.n}</b> · Färg: <b>${p.f.toLowerCase()}</b></div>`:""}</div><button class="x" type="button" data-delG="${j}" data-i="${i}">Ta bort</button></div>`}
 function upd(){const er=document.querySelector("#msg .err");if(er)er.remove();
  const c=calc();
@@ -221,7 +221,7 @@ $("addL").onclick=()=>{st.L.push({...tom(),typ:iRad(st.lag)?"A":""});render();$(
 $("leds").addEventListener("input",e=>{const t=e.target,d=t.dataset;
  if(d.f)st.L[+d.i][d.f]=d.f==="eb"?t.checked:t.value;
  else if(d.g){const g=st.L[+d.i].g[+d.j];
-  if(d.g==="p"){g.p=t.value;g.s=[];render();$("p"+d.i+"_"+d.j).focus();return}
+  if(d.g==="p"){g.p=t.value;g.s=[];g.q=1;render();$("p"+d.i+"_"+d.j).focus();return}
   if(d.g==="s")g.s[+d.k]=t.value;
   else if(d.g==="i")t.value=g.i=t.value.toUpperCase().replace(/[^A-ZÅÄÖÉÜ]/g,"");
   else g.q=+t.value}
