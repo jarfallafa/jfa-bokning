@@ -68,7 +68,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 </div>
 <ol class="steps">
 <li><b>Välj lag</b> och fyll i dina kontaktuppgifter och leveransadressen.</li>
-<li><b>Lägg till varje ledare</b>, välj plagg och storlek. Sidan räknar ut hur mycket av bidraget som är kvar.</li>
+<li><b>Lägg till varje ledare</b>, välj plagg och storlek. Sidan räknar ut hur mycket av bidraget som är kvar. Kostar plaggen mer än bidraget väljer du om lagkassan eller ledaren själv betalar mellanskillnaden.</li>
 <li><b>Skicka beställningen.</b> Skicka en beställning per lag med alla ledare samlade. Behöver något ändras skickar du in igen, och då gäller den senaste.</li>
 </ol>
 <div class="callout"><b>Frågor om ledarkläder?</b> Mejla Enrique Castellanos, som är Kappa-ansvarig: <a href="mailto:enrique.castellanos@jarfallafa.se">enrique.castellanos@jarfallafa.se</a></div>
@@ -109,6 +109,7 @@ posthog.init('phc_qN7oz3Q6fRPVumRLajSWooPhNGCB8VWRukbPyAk364c9',{api_host:'https
 <div id="spbox" class="callout" hidden><span id="spt"></span></div>
 <div id="nob" class="callout" hidden>Laget har ännu ingen ledare med ledarbidrag i JFA:s lista. Mejla <a href="mailto:enrique.castellanos@jarfallafa.se">enrique.castellanos@jarfallafa.se</a> så hjälper vi dig.</div>
 <div id="leds"></div>
+<div id="pbox" class="callout" hidden><label for="pb" style="display:block;margin-bottom:6px">Föräldratränarnas plagg kostar mer än potten. Vem betalar mellanskillnaden på <b id="pbk"></b>?</label><select id="pb" style="width:100%"></select><small class="note" id="pbn" style="display:block;margin:4px 0 0"></small></div>
 <button class="b ghost" id="addL" type="button">+ Lägg till ledare</button>
 </section>
 
@@ -136,8 +137,6 @@ const RAD="Sportsliga rådet", ROLL=["Fotbollsutvecklare","Analytiker","Scout","
 const VIA={P2016U2:"P2012",P2017U2:"P2015U"}, NOB=document.getElementById("nob").innerHTML;
 /* Lag som har föräldratränare 2027 */
 const FT=["F2013","F2014","P2011","P2013A","P2014A","P2014U","P2015A","P2015U","P2016U1","P2017U1","P2018U1","P2018U2","P2018U3","P2019"];
-/* Lag där en arvoderad ledare får beställa över bidraget och betala mellanskillnaden själv */
-const EGEN=["P2013A"];
 const A=["S","M","L","XL","2XL","3XL","4XL"], U=["14 år"].concat(A);
 /* id, namn, beskrivning, ordinarie pris, storlekar, delar och delarnas modellnamn (bara paket). f = färg; alla ledarplagg är svarta i Kappas klubbshop */
 const PROD=[
@@ -178,7 +177,13 @@ const gSum=g=>g.p?(P(g.p).p+(g.i?INI:0))*(+g.q||1):0;
 const lSum=l=>ore(l.g.reduce((a,g)=>a+gSum(g),0));
 /* Ledarpaket + vinterjacka (ett av varje, utan initialer) är godkänt trots att det kostar mer än ARV */
 const PKT=l=>l.g.length===2&&l.g.every(g=>(+g.q||1)===1)&&l.g.some(g=>g.p==="ledarpaketet")&&l.g.some(g=>g.p==="lodiolo"||g.p==="diolo");
-const egen=l=>l.typ==="A"&&EGEN.includes(st.lag)?ore(Math.max(0,lSum(l)-tak(l))):0;
+/* Över bidraget: beställaren väljer vem som betalar mellanskillnaden. K = lagkassan, S = ledaren själv. Sportsliga rådet har ingen lagkassa. */
+const over=l=>l.typ==="A"?ore(Math.max(0,lSum(l)-tak(l))):0;
+const betV=v=>v==="S"||v==="K"&&!iRad(st.lag)?v:"";
+const betO=(v,sj)=>`<option value="">Välj …</option>${iRad(st.lag)?"":`<option value="K"${v==="K"?" selected":""}>Lagkassan</option>`}<option value="S"${v==="S"?" selected":""}>${sj}</option>`;
+const KASSA="Lagkassan kan bara betala om pengarna finns där. Stäm av med JFA:s kassör innan du skickar.";
+const mellan=()=>{const c=calc(),p=ore(Math.max(0,c.parSum-c.pott));return st.L.filter(over).map(l=>({n:l.n.trim(),kr:over(l),v:betV(l.mb)})).concat(p?[{pott:1,kr:p,v:betV(st.pb)}]:[])};
+const mellanT=()=>mellan().map(x=>x.v==="K"?`Lagkassan betalar mellanskillnaden på ${kr(x.kr)} för ${x.pott?"föräldratränarna":x.n}.`:`${x.pott?"Föräldratränarna betalar själva":x.n+" betalar själv"} mellanskillnaden på ${kr(x.kr)}.`);
 const tak=l=>PKT(l)?ore(l.g.reduce((a,g)=>a+P(g.p).p,0)):ARV;
 function calc(){
  const arv=st.L.filter(l=>l.typ==="A"),par=st.L.filter(l=>l.typ==="F");
@@ -196,7 +201,8 @@ function render(){
   <div><label for="t${i}">Ledaren är</label><select id="t${i}" data-f="typ" data-i="${i}"><option value="">Välj …</option>${maxA()?`<option value="A"${l.typ==="A"?" selected":""}>${iRad(st.lag)?RAD:"Arvoderad ledare"}</option>`:""}${FT.includes(st.lag)?`<option value="F"${l.typ==="F"?" selected":""}>Föräldratränare</option>`:""}</select></div>
   <button class="x" type="button" data-delL="${i}">Ta bort ledare</button></div>
   ${l.g.map((g,j)=>rad(g,i,j)).join("")}
-  <div class="lf"><button class="b ghost sm" type="button" data-addG="${i}">+ Lägg till plagg</button><span id="s${i}"></span></div><label id="e${i}" style="display:none;margin-top:8px;gap:10px;align-items:center;font-size:15px;color:inherit"><input type="checkbox" style="width:22px;height:22px;min-height:0;margin:0;flex:none" data-f="eb" data-i="${i}"${l.eb?" checked":""}><span>Jag betalar mellanskillnaden på <b id="eb${i}"></b> själv.</span></label></div>`).join("");
+  <div class="lf"><button class="b ghost sm" type="button" data-addG="${i}">+ Lägg till plagg</button><span id="s${i}"></span></div><div id="e${i}" style="margin-top:10px" hidden><label for="mb${i}">Vem betalar mellanskillnaden på <b id="eb${i}"></b>?</label><select id="mb${i}" data-f="mb" data-i="${i}">${betO(betV(l.mb),"Ledaren själv")}</select>${iRad(st.lag)?"":`<small class="note" style="display:block;margin:4px 0 0">${KASSA}</small>`}</div></div>`).join("");
+$("pb").innerHTML=betO(betV(st.pb),"Föräldratränarna själva");$("pbn").textContent=KASSA;
  upd();
 }
 function rad(g,i,j){const p=P(g.p),at=`data-i="${i}" data-j="${j}"`;
@@ -208,7 +214,8 @@ function rad(g,i,j){const p=P(g.p),at=`data-i="${i}" data-j="${j}"`;
  ${p?`<div class="w note" style="margin:0">Modell: <b>${p.n}</b> · Färg: <b>${p.f.toLowerCase()}</b></div>`:""}</div><button class="x" type="button" data-delG="${j}" data-i="${i}">Ta bort</button></div>`}
 function upd(){const er=document.querySelector("#msg .err");if(er)er.remove();
  const c=calc();
- st.L.forEach((l,i)=>{$("s"+i).innerHTML=kr(lSum(l))+(l.typ==="A"?" av "+kr(tak(l))+" · "+kvar(ore(tak(l)-lSum(l))):l.typ==="F"?" ur den gemensamma potten":"");const m=egen(l);$("e"+i).style.display=m?"flex":"none";$("eb"+i).textContent=kr(m)});
+ st.L.forEach((l,i)=>{$("s"+i).innerHTML=kr(lSum(l))+(l.typ==="A"?" av "+kr(tak(l))+" · "+kvar(ore(tak(l)-lSum(l))):l.typ==="F"?" ur den gemensamma potten":"");const m=over(l);$("e"+i).hidden=!m;$("eb"+i).textContent=kr(m)});
+ {const p=ore(Math.max(0,c.parSum-c.pott));$("pbox").hidden=!p;$("pbk").textContent=kr(p)}
  $("spbox").hidden=!c.par.length;
  $("spt").innerHTML=`<b>Föräldratränarnas pott: ${kr(c.pott)}</b> (${SP[st.lag]} spelare × ${PER} kr) · ${kvar(c.pott-c.parSum)}<br><small>Antal spelare enligt 360Player ${SPD}. Stämmer det inte? Mejla enrique.castellanos@jarfallafa.se.</small>`;
  $("tiles").innerHTML=`<div class="t"><small>Bidrag</small><b>${kr(c.bidrag)}</b></div><div class="t hl"><small>Beställt</small><b>${kr(c.tot)}</b></div><div class="t"><small>${c.over?"Över bidraget":"Kvar"}</small><b class="${c.over?"neg":""}">${kr(c.over||ore(c.bidrag-c.tot))}</b></div>`;
@@ -217,9 +224,10 @@ function upd(){const er=document.querySelector("#msg .err");if(er)er.remove();
 $("gal").innerHTML=PROD.map(p=>`<figure>${lank(p,`<img src="${IMG[p.id]}" alt="" loading="lazy"><figcaption><b>${p.n}</b>${p.d}<br>Färg: ${p.f.toLowerCase()}<span class="pr"><s>${kr(p.o)}</s> <b>${kr(p.p)}</b></span><span class="sb">Se större bild ↗</span></figcaption>`)}</figure>`).join("");
 $("lag").onchange=e=>{const l=e.target.value,k={ll:st.ll,ep:st.ep,tel:st.tel,...Object.fromEntries(LV.map(([x])=>[x,st[x]||""]))},s=l&&load(l);st=s||{lag:l,...k,ovr:"",L:[tom()]};st.L.forEach(x=>{if(x.typ==="F"&&!FT.includes(l)||x.typ==="A"&&!AL[l]&&!iRad(l))x.typ="";if(iRad(l))x.typ="A"});["ll","ep","tel","ovr",...LV.map(x=>x[0])].forEach(x=>$(x).value=st[x]||"");$("msg").innerHTML="";render()};
 ["ll","ep","tel","ovr",...LV.map(x=>x[0])].forEach(k=>$(k).oninput=e=>{st[k]=e.target.value;store()});
+$("pb").oninput=e=>{st.pb=e.target.value;upd()};
 $("addL").onclick=()=>{st.L.push({...tom(),typ:iRad(st.lag)?"A":""});render();$("n"+(st.L.length-1)).focus()};
 $("leds").addEventListener("input",e=>{const t=e.target,d=t.dataset;
- if(d.f)st.L[+d.i][d.f]=d.f==="eb"?t.checked:t.value;
+ if(d.f)st.L[+d.i][d.f]=t.value;
  else if(d.g){const g=st.L[+d.i].g[+d.j];
   if(d.g==="p"){g.p=t.value;g.s=[];g.q=1;render();$("p"+d.i+"_"+d.j).focus();return}
   if(d.g==="s")g.s[+d.k]=t.value;
@@ -241,12 +249,12 @@ function fel(){const m=[],c=calc();
   if(!l.typ)m.push(`${v}: välj arvoderad ledare eller föräldratränare.`);
   if(!l.g.length)m.push(`${v}: lägg till minst ett plagg eller ta bort ledaren.`);
   l.g.forEach(g=>{if(!g.p)m.push(`${v}: välj plagg eller ta bort raden.`);else if(DEL(P(g.p)).some((_,k)=>!g.s[k]))m.push(`${v}: välj storlek på ${P(g.p).n}.`)});
-  if(l.typ==="A"&&lSum(l)>tak(l)&&!(egen(l)&&l.eb))m.push(`${v}: plaggen kostar ${kr(lSum(l)-tak(l))} mer än bidraget på ${kr(tak(l))}.${egen(l)?" Kryssa i att du betalar mellanskillnaden själv, eller ta bort plagg.":""}`)});
+  if(over(l)&&!betV(l.mb))m.push(`${v}: plaggen kostar ${kr(over(l))} mer än bidraget på ${kr(tak(l))}. Välj vem som betalar mellanskillnaden, eller ta bort plagg.`)});
  if(c.arv.length>maxA())m.push(`${st.lag} har ${maxA()} ${maxA()===1?"arvoderad ledare":"arvoderade ledare"} i JFA:s lista, men du har valt ${c.arv.length}. Stämmer det inte? Mejla enrique.castellanos@jarfallafa.se.`);
- if(c.parSum>c.pott)m.push(`Föräldratränarnas plagg kostar ${kr(c.parSum-c.pott)} mer än potten på ${kr(c.pott)}.`);
+ if(c.parSum>c.pott&&!betV(st.pb))m.push(`Föräldratränarnas plagg kostar ${kr(c.parSum-c.pott)} mer än potten på ${kr(c.pott)}. Välj vem som betalar mellanskillnaden, eller ta bort plagg.`);
  return m}
 function spec(){const d=new Date();return{lag:st.lag,best:st.ll.trim(),ep:st.ep.trim(),lev:lvText(),datum:d.getDate()+"/"+(d.getMonth()+1)+" "+d.getFullYear(),iniPris:INI,
- notes:st.L.filter(egen).map(l=>`${l.n.trim()} betalar själv ${kr(egen(l))} utöver ledarbidraget.`).concat(st.ovr.trim()?["Övrigt från beställaren: "+st.ovr.trim()]:[]),
+ notes:mellanT().concat(st.ovr.trim()?["Övrigt från beställaren: "+st.ovr.trim()]:[]),
  ledare:st.L.map(l=>({namn:l.n.trim(),typ:l.typ,plagg:l.g.map(g=>{const p=P(g.p);return{art:ART(p),farg:p.f,pris:p.p,antal:+g.q||1,ini:g.i,delar:DEL(p).map((d,k)=>({namn:p.mod?d.toLowerCase()+" "+p.mod[k]:p.n,storlek:g.s[k]}))}})}))}}
 const typN=t=>t==="A"?(iRad(st.lag)?"sportsliga rådet":"arvoderad ledare"):"föräldratränare";
 const filN=l=>l.replace(/å|ä/g,"a").replace(/ö/g,"o").replace(/[^A-Za-z0-9]+/g,"_");
@@ -254,8 +262,8 @@ const iniT=p=>p.ini?"initialer "+p.ini:"utan initialer";
 const plaggT=p=>`• ${p.antal} st ${p.art}, ${p.farg.toLowerCase()}, `+(p.delar.length>1?iniT(p)+p.delar.map(d=>`\n   – ${d.namn}, stl ${d.storlek}`).join(""):`stl ${p.delar[0].storlek}, ${iniT(p)}`);
 const utanKr=x=>kr(x).replace(/\s*kr$/,"");
 /* Texten i beställningsmejlet: leveransadress först, sedan en ledare i taget med ett plagg per rad */
-const mejlT=s=>["LEVERERAS TILL\n"+[lv("lvN"),lv("lvG"),lv("lvP").replace(/^(\d{3}) ?(\d{2})$/,"$1 $2")+" "+lv("lvO"),"Tel: "+lv("lvT")].join("\n")].concat(s.ledare.map((l,i)=>{const L=st.L[i],m=egen(L),t=typN(l.typ);
- return`${i+1}. ${l.namn.toUpperCase()}\n${t[0].toUpperCase()+t.slice(1)}\n\nPLAGG\n${l.plagg.map(plaggT).join("\n")}\n\nKOSTNAD\nSumma: ${kr(lSum(L))}${m?`\nLedarbidrag: ${kr(tak(L))}\nBetalar själv: ${kr(m)}`:""}`})).join("\n\n────────────────\n\n");
+const mejlT=s=>["LEVERERAS TILL\n"+[lv("lvN"),lv("lvG"),lv("lvP").replace(/^(\d{3}) ?(\d{2})$/,"$1 $2")+" "+lv("lvO"),"Tel: "+lv("lvT")].join("\n")].concat(s.ledare.map((l,i)=>{const L=st.L[i],m=over(L),t=typN(l.typ);
+ return`${i+1}. ${l.namn.toUpperCase()}\n${t[0].toUpperCase()+t.slice(1)}\n\nPLAGG\n${l.plagg.map(plaggT).join("\n")}\n\nKOSTNAD\nSumma: ${kr(lSum(L))}${m?`\nLedarbidrag: ${kr(tak(L))}\nMellanskillnad: ${kr(m)}\nBetalas av: ${betV(L.mb)==="K"?"lagkassan":"ledaren själv"}`:""}`}),mellan().filter(x=>x.pott).map(x=>{const c=calc();return`FÖRÄLDRATRÄNARNAS POTT\nSumma: ${kr(c.parSum)}\nPott: ${kr(c.pott)}\nMellanskillnad: ${kr(x.kr)}\nBetalas av: ${x.v==="K"?"lagkassan":"föräldratränarna själva"}`})).join("\n\n────────────────\n\n");
 const loadScript=u=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)});
 async function excel(s){if(!window.ExcelJS)await loadScript("exceljs.min.js");
  const buf=await LedareExport.build(window.ExcelJS,s).wb.xlsx.writeBuffer();
@@ -276,7 +284,7 @@ $("send").onclick=async()=>{
  const m=$("msg"),f=fel();
  if(f.length)return visaFel(f,"skicka");
  const c=calc(),s=spec();
- if(!confirm(`Skicka beställningen för ${s.lag}: ${s.ledare.length} ledare, totalt ${kr(c.tot)}?${st.L.filter(egen).map(l=>`\n\n${l.n.trim()} betalar själv ${kr(egen(l))} utöver ledarbidraget.`).join("")}\n\nLevereras till: ${s.lev}`))return;
+ if(!confirm(`Skicka beställningen för ${s.lag}: ${s.ledare.length} ledare, totalt ${kr(c.tot)}?${mellanT().map(x=>"\n\n"+x).join("")}\n\nLevereras till: ${s.lev}`))return;
  $("send").disabled=true;m.innerHTML=`<p class="note">Skickar …</p>`;
  try{
   const fil=await excel(s),q=JF.q,fd=new FormData();
@@ -290,7 +298,7 @@ $("send").onclick=async()=>{
   const url=URL.createObjectURL(fil);
   m.innerHTML=`<div class="conf" id="conf"><b style="font-size:18px">Tack, beställningen är skickad!</b>
   <p>${esc(s.lag)} · ${kr(c.tot)} av ${kr(c.bidrag)} i bidrag. En bekräftelse mejlas till <b>${esc(s.ep)}</b>.</p>
-  <p><b>Levereras till:</b> ${esc(s.lev)}</p>${st.L.filter(egen).map(l=>`<p><b>${esc(l.n.trim())} betalar själv:</b> ${kr(egen(l))} utöver ledarbidraget.</p>`).join("")}
+  <p><b>Levereras till:</b> ${esc(s.lev)}</p>${mellanT().map(x=>`<p><b>${esc(x)}</b></p>`).join("")}
   <div style="overflow-x:auto"><table class="ct"><tr><th>Ledare</th><th>Modell</th><th>Färg</th><th>Storlek</th><th>Initialer</th><th>Antal</th></tr>${s.ledare.flatMap(l=>l.plagg.flatMap(p=>p.delar.map(d=>`<tr>${[l.namn,LedareExport.plaggNamn(p,d),p.farg,d.storlek,p.ini||"–",p.antal].map(x=>`<td style="white-space:normal">${esc(x)}</td>`).join("")}</tr>`))).join("")}</table></div>
   <p class="note">Behöver något ändras skickar du in igen. Då gäller den senaste beställningen.</p>
   <div class="cb"><a class="b" href="${url}" download="${fil.name}">Ladda ner som Excel</a><button class="b ghost" type="button" id="cpdf">Ladda ner som PDF</button><button class="b ghost" type="button" onclick="window.print()">Skriv ut</button></div></div>`;
