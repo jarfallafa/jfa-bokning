@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B3D0B">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Koll – JFA Elite Prep</title>
+<link rel="icon" href="jfa-logo.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
+:root{--gold:#e9c86a;--ink:#142c26;--soft:#dbe9e1;--line:rgba(255,255,255,.24)}
+body{margin:0;min-height:100svh;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:linear-gradient(150deg,#052018,#0B3D0B 55%,#123f2c) fixed}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}a{color:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--gold);font-size:14px}.brand img{width:48px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(36px,9vw,56px);line-height:1.05;margin:20px 0 10px;letter-spacing:-.02em}
+h2{font-size:22px;margin:28px 0 8px}.lead{color:var(--soft);font-size:17px;margin:0 0 20px}
+.card{background:rgba(5,32,24,.45);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+label{display:grid;gap:5px;font-size:14px;font-weight:650}
+input,select{width:100%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:11px;font-size:16px}select option{color:var(--ink)}
+.go{background:var(--gold);color:var(--ink);border:0;border-radius:10px;padding:12px 16px;font-weight:750;min-height:44px}
+.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:10px;padding:9px 13px;min-height:44px}
+.pass{display:flex;gap:12px;align-items:center;justify-content:space-between}.pass b{display:block;font-size:18px}.pass span{color:var(--soft);font-size:14px}.pass button{flex:none}
+.msg{border-radius:10px;padding:12px 14px;margin:0 0 12px}.err{background:#f6d5d2;color:#5c1712}.ok{background:#d5ecdf;color:#123f2c}
+form{display:grid;gap:14px}.hp{position:absolute;left:-9999px}.small{font-size:14px;color:var(--soft)}ul.rules{padding-left:20px;color:var(--soft);margin:8px 0}
+.pl{border-top:1px solid var(--line);padding:12px 0}.pl b{font-size:17px}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.row button{font-size:14px}.on{background:var(--gold);color:var(--ink);font-weight:750}
+summary{cursor:pointer;font-weight:700;font-size:18px;min-height:32px}summary span{display:block;font-weight:400;font-size:14px;color:var(--soft)}h3{font-size:16px;margin:16px 0 4px;color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><img src="jfa-logo.png" alt="">Järfälla Football Academy</div>
+<h1>Koll på passen</h1>
+<p class="lead">För Yousef och kansliet. Närvaro, anteckningar och IUP finns i 360Player, i gruppen JFA Elite Prep. Dela inte länken, den visar kontaktuppgifter.</p>
+<div id="msg" role="status" hidden></div>
+<div id="list"><p class="small">Hämtar pass …</p></div>
+</main>
+<script>
+{
+const API = ""; // webbappens adress från Apps Script
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const day = s => { const [y, m, d] = s.slice(0, 10).split("-").map(Number); const t = new Date(y, m - 1, d).toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" }); return t[0].toUpperCase() + t.slice(1); };
+const post = async o => (await fetch(API, { method: "POST", body: JSON.stringify(o) })).json();
+const show = (t, c) => { const m = $("#msg"); m.textContent = t; m.className = "msg " + c; m.hidden = !t; if (t) m.scrollIntoView({ block: "center" }); };
+const NET = "Det gick inte att nå bokningen. Kontrollera nätet och försök igen.";
+const h = (location.hash.match(/k=(\w+)/) || [])[1];
+let key = h || ""; try { if (h) localStorage.setItem("jfaEP", h); else key = localStorage.getItem("jfaEP") || ""; } catch (e) {}
+if (h) history.replaceState(null, "", location.pathname);
+const open = new Set(); let first = true;
+const pl = (p, past) => '<div class="pl"><b>' + esc(p.player) + "</b> · " + esc(p.team) + (p.had ? ' <span class="small">(plats på ' + p.had + " andra pass)</span>" : "") +
+  '<div class="small">' + esc(p.guardian) + ' · <a href="tel:' + esc(p.phone.replace(/[^\d+]/g, "")) + '">' + esc(p.phone) + '</a> · <a href="mailto:' + esc(p.email) + '">' + esc(p.email) + "</a></div>" +
+  '<div class="row">' + (p.status === "Plats" || p.in360 ? '<button class="alt' + (p.in360 ? " on" : "") + '" aria-pressed="' + p.in360 + '" data-m="koll-360" data-id="' + esc(p.id) + '" data-v="' + (p.in360 ? "" : "1") + '">' + (p.status !== "Plats" ? "Borttagen ur 360Player" : p.in360 ? "✓ Inlagd i 360Player" : "Markera inlagd i 360Player") + "</button>" : "") +
+  (past || p.status === "Avbokad" ? "" : '<button class="alt" data-m="koll-avboka" data-id="' + esc(p.id) + '" data-c="Ja, avboka">Avboka</button>') + "</div></div>";
+function draw(j) {
+  const t = j.now.slice(0, 10), next = j.sessions.find(s => s.date >= t && !s.off);
+  if (first && next) open.add(next.id); first = false;
+  const card = s => { const a = s.players.filter(p => p.status === "Plats"), r = s.players.filter(p => p.status === "Reserv"), x = s.players.filter(p => p.in360 && p.status !== "Plats"), add = a.filter(p => !p.in360).length, past = s.date < t;
+    return '<details class="card" data-s="' + esc(s.id) + '"' + (open.has(s.id) ? " open" : "") + "><summary>" + day(s.date) + "<span>" + esc(s.start) + "–" + esc(s.end) + " · " + esc(s.group) + " · " + (s.off ? "Inställt" : a.length + " av " + s.cap + " platser" + (r.length ? " · " + r.length + " reserver" : "")) + (add ? " · " + add + " att lägga in i 360Player" : "") + "</span></summary>" +
+      (a.length ? "<h3>Har plats</h3>" + a.map(p => pl(p, past)).join("") : s.off ? "" : '<p class="small">Ingen anmäld än.</p>') + (r.length ? "<h3>Reserver</h3>" + r.map(p => pl(p, past)).join("") : "") +
+      (x.length ? "<h3>Ta bort ur 360Player</h3>" + x.map(p => pl(p, past)).join("") : "") + (s.off || past ? "" : '<div class="row"><button class="alt" data-m="koll-stallin" data-id="' + esc(s.id) + '" data-c="Ja, ställ in och mejla alla">Ställ in passet</button></div>') + "</details>"; };
+  const past = j.sessions.filter(s => s.date < t).reverse();
+  $("#list").innerHTML = j.sessions.filter(s => s.date >= t).map(card).join("") + (past.length ? "<h2>Tidigare pass</h2>" + past.map(card).join("") : "");
+  document.querySelectorAll("details").forEach(d => d.ontoggle = () => d.open ? open.add(d.dataset.s) : open.delete(d.dataset.s));
+}
+async function run(o) { try { const j = await post({ ...o, key }); if (j.ok) { show("", ""); draw(j); } else { show(j.error, "err"); if (o.mode === "koll") $("#list").innerHTML = ""; } } catch (e) { show(NET, "err"); } }
+$("#list").onclick = async e => { const b = e.target.closest("[data-m]"); if (!b) return;
+  if (b.dataset.c && !b.dataset.sure) { b.dataset.sure = 1; b.dataset.old = b.textContent; b.textContent = b.dataset.c; b.classList.add("on"); setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.textContent = b.dataset.old; b.classList.remove("on"); } }, 5000); return; }
+  b.disabled = true; await run({ mode: b.dataset.m, id: b.dataset.id, value: b.dataset.v }); if (b.isConnected) b.disabled = false; };
+if (API) run({ mode: "koll" }); else $("#list").innerHTML = '<p class="small">Bokningen är inte igång än.</p>';
+}
+</script>
+</body>
+</html>

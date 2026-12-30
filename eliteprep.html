@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B3D0B">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Kostnadsfri individuell träning för JFA-spelare födda 2011–2019 på Skills Academy i Spånga.">
+<title>Boka träning – JFA Elite Prep</title>
+<link rel="icon" href="jfa-logo.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
+:root{--gold:#e9c86a;--ink:#142c26;--soft:#dbe9e1;--line:rgba(255,255,255,.24)}
+body{margin:0;min-height:100svh;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:linear-gradient(150deg,#052018,#0B3D0B 55%,#123f2c) fixed}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}a{color:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--gold);font-size:14px}.brand img{width:48px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(36px,9vw,56px);line-height:1.05;margin:20px 0 10px;letter-spacing:-.02em}
+h2{font-size:22px;margin:28px 0 8px}.lead{color:var(--soft);font-size:17px;margin:0 0 20px}
+.card{background:rgba(5,32,24,.45);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+label{display:grid;gap:5px;font-size:14px;font-weight:650}
+input,select{width:100%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:11px;font-size:16px}select option{color:var(--ink)}
+.go{background:var(--gold);color:var(--ink);border:0;border-radius:10px;padding:12px 16px;font-weight:750;min-height:44px}
+.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:10px;padding:9px 13px;min-height:44px}
+.pass{display:flex;gap:12px;align-items:center;justify-content:space-between}.pass b{display:block;font-size:18px}.pass span{color:var(--soft);font-size:14px}.pass button{flex:none}
+.msg{border-radius:10px;padding:12px 14px;margin:0 0 12px}.err{background:#f6d5d2;color:#5c1712}.ok{background:#d5ecdf;color:#123f2c}
+form{display:grid;gap:14px}.hp{position:absolute;left:-9999px}.small{font-size:14px;color:var(--soft)}ul.rules{padding-left:20px;color:var(--soft);margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><img src="jfa-logo.png" alt="">Järfälla Football Academy</div>
+<h1>JFA Elite Prep</h1>
+<p class="lead">Kostnadsfri individuell träning för JFA-spelare med Yousef Nur, TTP Academy. Passen utgår från varje spelares individuella utvecklingsplan (IUP) i 360Player. Skills Academy i Spånga, 10 platser per pass.</p>
+<div id="msg" role="status" hidden></div>
+<section id="cancel" class="card" hidden></section>
+<section id="book">
+<label>Spelarens lag<select id="team"><option value="">Välj lag</option></select></label>
+<div id="list" style="margin-top:16px"><p class="small">Hämtar pass …</p></div>
+<form id="f" class="card" novalidate hidden>
+<h2 id="ft" style="margin:0"></h2>
+<label>Spelarens för- och efternamn<input id="player" maxlength="60" autocomplete="off"></label>
+<label>Målsmans namn<input id="guardian" maxlength="60" autocomplete="name"></label>
+<label>E-post<input id="email" type="email" maxlength="80" autocomplete="email"></label>
+<label>Telefon<input id="phone" type="tel" maxlength="25" autocomplete="tel"></label>
+<div class="hp" aria-hidden="true"><input id="web" tabindex="-1" autocomplete="off"></div>
+<button class="go" id="send">Anmäl spelaren</button>
+<button class="alt" type="button" id="back">Välj ett annat pass</button>
+<p class="small" style="margin:0">Uppgifterna används bara för träningarna och ses av JFA och Yousef. De raderas efter säsongen.</p>
+</form>
+<h2>Så fungerar det</h2>
+<ul class="rules"><li>Anmälan öppnar söndag 18.00 och stänger onsdag 20.00 samma vecka som passet.</li><li>Till tisdag 20.00 delas platserna mellan lagen, och de som inte har varit med går före. Sedan får vem som helst i gruppen de platser som är kvar.</li><li>Är det fullt hamnar du på reservlistan och får mejl om det blir en plats.</li><li>Avboka med länken i mejlet, senast dagen före kl. 20.00.</li></ul>
+</section>
+</main>
+<script>
+{
+const API = ""; // webbappens adress från Apps Script
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const day = s => { const [y, m, d] = s.slice(0, 10).split("-").map(Number); const t = new Date(y, m - 1, d).toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" }); return t[0].toUpperCase() + t.slice(1); };
+const post = async o => (await fetch(API, { method: "POST", body: JSON.stringify(o) })).json();
+const show = (t, c) => { const m = $("#msg"); m.textContent = t; m.className = "msg " + c; m.hidden = !t; if (t) m.scrollIntoView({ block: "center" }); };
+const NET = "Det gick inte att nå bokningen. Kontrollera nätet och försök igen.";
+let S = [], now = "", cur = null;
+const code = (location.hash.match(/avboka=([\w-]+)/) || [])[1];
+function render() {
+  const t = $("#team").value, L = $("#list");
+  if (!t) { L.innerHTML = '<p class="small">Välj lag för att se era pass.</p>'; return; }
+  L.innerHTML = S.filter(s => s.teams.includes(t)).map(s => {
+    const left = Math.max(0, s.cap - s.taken);
+    let info, btn = "";
+    if (s.off) info = "Inställt";
+    else if (now < s.opens) info = "Anmälan öppnar " + day(s.opens).toLowerCase() + " kl. 18.00";
+    else if (now >= s.closes) info = "Anmälan har stängt";
+    else { info = left ? left + " av " + s.cap + " platser kvar" : "Fullt, " + s.reserve + " på reservlistan"; btn = '<button class="go" data-id="' + esc(s.id) + '">' + (left ? "Anmäl" : "Bli reserv") + "</button>"; }
+    return '<div class="card pass"><div><b>' + day(s.date) + "</b><span>" + esc(s.start) + "–" + esc(s.end) + " · födda " + esc(s.group) + "<br>" + info + "</span></div>" + btn + "</div>";
+  }).join("") || '<p class="small">Det finns inga fler pass för laget just nu.</p>';
+}
+async function load() {
+  if (!API) { $("#list").innerHTML = '<p class="small">Bokningen öppnar snart.</p>'; return; }
+  try {
+    const j = await (await fetch(API)).json(); S = j.sessions; now = j.now;
+    const v = $("#team").value;
+    $("#team").innerHTML = '<option value="">Välj lag</option>' + [...new Set(S.flatMap(s => s.teams))].sort().map(t => "<option>" + esc(t) + "</option>").join("");
+    $("#team").value = v; render();
+  } catch (e) { $("#list").innerHTML = '<p class="small">' + NET + "</p>"; }
+}
+function form(on) { $("#f").hidden = !on; $("#list").hidden = on; $("#team").disabled = on; }
+$("#team").onchange = () => { show("", ""); render(); };
+$("#list").onclick = e => { const b = e.target.closest("[data-id]"); if (!b) return; cur = S.find(s => s.id === b.dataset.id); show("", ""); $("#ft").textContent = day(cur.date) + " " + cur.start + "–" + cur.end; form(true); $("#player").focus(); };
+$("#back").onclick = () => { show("", ""); form(false); };
+$("#f").onsubmit = async e => {
+  e.preventDefault(); const b = $("#send"); b.disabled = true; b.textContent = "Skickar …";
+  try {
+    const j = await post({ pass: cur.id, team: $("#team").value, player: $("#player").value, guardian: $("#guardian").value, email: $("#email").value, phone: $("#phone").value, website: $("#web").value });
+    if (!j.ok) show(j.error, "err");
+    else {
+      form(false); const n = $("#player").value.trim(); $("#player").value = "";
+      show(j.status === "Plats" ? n + " har plats " + day(cur.date).toLowerCase() + " kl. " + cur.start + ". Bekräftelsen kommer till din e-post." :
+        n + " står på reservlistan. " + (j.why === "full" ? "Passet är fullt just nu." : "Platserna delas mellan lagen till tisdag 20.00.") + " Du får mejl om det blir en plats.", "ok");
+      load();
+    }
+  } catch (x) { show(NET, "err"); }
+  b.disabled = false; b.textContent = "Anmäl spelaren";
+};
+async function cancelView() {
+  $("#book").hidden = true; const C = $("#cancel");
+  try {
+    const j = await post({ mode: "avboka", code });
+    if (!j.ok) return show(j.error, "err");
+    if (j.status === "Avbokad") return show(j.player + " är avbokad.", "ok");
+    C.hidden = false;
+    C.innerHTML = '<h2 style="margin-top:0">Avboka ' + esc(j.player) + "?</h2><p>" + day(j.date) + " kl. " + esc(j.start) + "–" + esc(j.end) + '</p><button class="go">Avboka</button>';
+    C.querySelector("button").onclick = async e => { e.target.disabled = true; try { const r = await post({ mode: "avboka", code, confirm: true }); if (r.ok) { C.hidden = true; show(r.player + " är avbokad. Tack för att du sa till.", "ok"); } else { show(r.error, "err"); e.target.disabled = false; } } catch (x) { show(NET, "err"); e.target.disabled = false; } };
+  } catch (x) { show(NET, "err"); }
+}
+if (code && API) cancelView(); else load();
+}
+</script>
+</body>
+</html>
