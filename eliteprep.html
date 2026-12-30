@@ -62,6 +62,7 @@ const day = s => { const [y, m, d] = s.slice(0, 10).split("-").map(Number); cons
 const post = async o => (await fetch(API, { method: "POST", body: JSON.stringify(o) })).json();
 const show = (t, c) => { const m = $("#msg"); m.textContent = t; m.className = "msg " + c; m.hidden = !t; if (t) m.scrollIntoView({ block: "center" }); };
 const NET = "Det gick inte att nå bokningen. Kontrollera nätet och försök igen.";
+const PLAN = [{"id":"p2027-01-08","date":"2027-01-08","start":"17:00","end":"18:00","group":"2015–2016","teams":["P2015A","P2015U","P2016U2"],"cap":10,"off":false,"opens":"2027-01-03T18:00","closes":"2027-01-06T20:00","taken":0,"reserve":0},{"id":"p2027-01-09","date":"2027-01-09","start":"12:00","end":"13:00","group":"2016–2017","teams":["P2016U1","P2017U1","P2017U2"],"cap":10,"off":false,"opens":"2027-01-03T18:00","closes":"2027-01-06T20:00","taken":0,"reserve":0},{"id":"p2027-01-15","date":"2027-01-15","start":"17:00","end":"18:00","group":"2014","teams":["P2014A","P2014U","F2014"],"cap":10,"off":false,"opens":"2027-01-10T18:00","closes":"2027-01-13T20:00","taken":0,"reserve":0},{"id":"p2027-01-16","date":"2027-01-16","start":"12:00","end":"13:00","group":"2013","teams":["P2013A","P2013U","F2013"],"cap":10,"off":false,"opens":"2027-01-10T18:00","closes":"2027-01-13T20:00","taken":0,"reserve":0},{"id":"p2027-01-22","date":"2027-01-22","start":"17:00","end":"18:00","group":"2018","teams":["P2018U1","P2018U2","P2018U3"],"cap":10,"off":false,"opens":"2027-01-17T18:00","closes":"2027-01-20T20:00","taken":0,"reserve":0},{"id":"p2027-01-23","date":"2027-01-23","start":"12:00","end":"13:00","group":"2019","teams":["P2019"],"cap":10,"off":false,"opens":"2027-01-17T18:00","closes":"2027-01-20T20:00","taken":0,"reserve":0},{"id":"p2027-01-29","date":"2027-01-29","start":"17:00","end":"18:00","group":"2011–2012","teams":["P2011","P2012","F2012"],"cap":10,"off":false,"opens":"2027-01-24T18:00","closes":"2027-01-27T20:00","taken":0,"reserve":0},{"id":"p2027-01-30","date":"2027-01-30","start":"12:00","end":"13:00","group":"2016–2017","teams":["P2016U1","P2017U1","P2017U2"],"cap":10,"off":false,"opens":"2027-01-24T18:00","closes":"2027-01-27T20:00","taken":0,"reserve":0},{"id":"p2027-02-05","date":"2027-02-05","start":"17:00","end":"18:00","group":"2015–2016","teams":["P2015A","P2015U","P2016U2"],"cap":10,"off":false,"opens":"2027-01-31T18:00","closes":"2027-02-03T20:00","taken":0,"reserve":0},{"id":"p2027-02-06","date":"2027-02-06","start":"12:00","end":"13:00","group":"2013","teams":["P2013A","P2013U","F2013"],"cap":10,"off":false,"opens":"2027-01-31T18:00","closes":"2027-02-03T20:00","taken":0,"reserve":0},{"id":"p2027-02-12","date":"2027-02-12","start":"17:00","end":"18:00","group":"2014","teams":["P2014A","P2014U","F2014"],"cap":10,"off":false,"opens":"2027-02-07T18:00","closes":"2027-02-10T20:00","taken":0,"reserve":0},{"id":"p2027-02-13","date":"2027-02-13","start":"12:00","end":"13:00","group":"2019","teams":["P2019"],"cap":10,"off":false,"opens":"2027-02-07T18:00","closes":"2027-02-10T20:00","taken":0,"reserve":0},{"id":"p2027-02-19","date":"2027-02-19","start":"17:00","end":"18:00","group":"2018","teams":["P2018U1","P2018U2","P2018U3"],"cap":10,"off":false,"opens":"2027-02-14T18:00","closes":"2027-02-17T20:00","taken":0,"reserve":0},{"id":"p2027-02-20","date":"2027-02-20","start":"12:00","end":"13:00","group":"2016–2017","teams":["P2016U1","P2017U1","P2017U2"],"cap":10,"off":false,"opens":"2027-02-14T18:00","closes":"2027-02-17T20:00","taken":0,"reserve":0},{"id":"p2027-02-26","date":"2027-02-26","start":"17:00","end":"18:00","group":"2011–2012","teams":["P2011","P2012","F2012"],"cap":10,"off":false,"opens":"2027-02-21T18:00","closes":"2027-02-24T20:00","taken":0,"reserve":0},{"id":"p2027-02-27","date":"2027-02-27","start":"12:00","end":"13:00","group":"2013","teams":["P2013A","P2013U","F2013"],"cap":10,"off":false,"opens":"2027-02-21T18:00","closes":"2027-02-24T20:00","taken":0,"reserve":0},{"id":"p2027-03-12","date":"2027-03-12","start":"17:00","end":"18:00","group":"2015–2016","teams":["P2015A","P2015U","P2016U2"],"cap":10,"off":false,"opens":"2027-03-07T18:00","closes":"2027-03-10T20:00","taken":0,"reserve":0},{"id":"p2027-03-13","date":"2027-03-13","start":"12:00","end":"13:00","group":"2019","teams":["P2019"],"cap":10,"off":false,"opens":"2027-03-07T18:00","closes":"2027-03-10T20:00","taken":0,"reserve":0},{"id":"p2027-03-19","date":"2027-03-19","start":"17:00","end":"18:00","group":"2014","teams":["P2014A","P2014U","F2014"],"cap":10,"off":false,"opens":"2027-03-14T18:00","closes":"2027-03-17T20:00","taken":0,"reserve":0},{"id":"p2027-03-20","date":"2027-03-20","start":"12:00","end":"13:00","group":"2016–2017","teams":["P2016U1","P2017U1","P2017U2"],"cap":10,"off":false,"opens":"2027-03-14T18:00","closes":"2027-03-17T20:00","taken":0,"reserve":0}]; // visas bara tills API är ifylld
 let S = [], now = "", cur = null;
 const code = (location.hash.match(/avboka=([\w-]+)/) || [])[1];
 function render() {
@@ -72,18 +73,22 @@ function render() {
     let info, btn = "";
     if (s.off) info = "Inställt";
     else if (now < s.opens) info = "Anmälan öppnar " + day(s.opens).toLowerCase() + " kl. 18.00";
+    else if (!API) info = "Anmälan öppnar snart";
     else if (now >= s.closes) info = "Anmälan har stängt";
     else { info = left ? left + " av " + s.cap + " platser kvar" : "Fullt, " + s.reserve + " på reservlistan"; btn = '<button class="go" data-id="' + esc(s.id) + '">' + (left ? "Anmäl" : "Bli reserv") + "</button>"; }
     return '<div class="card pass"><div><b>' + day(s.date) + "</b><span>" + esc(s.start) + "–" + esc(s.end) + " · födda " + esc(s.group) + "<br>" + info + "</span></div>" + btn + "</div>";
   }).join("") || '<p class="small">Det finns inga fler pass för laget just nu.</p>';
 }
+function teams() {
+  const v = $("#team").value;
+  $("#team").innerHTML = '<option value="">Välj lag</option>' + [...new Set(S.flatMap(s => s.teams))].sort().map(t => "<option>" + esc(t) + "</option>").join("");
+  $("#team").value = v; render();
+}
 async function load() {
-  if (!API) { $("#list").innerHTML = '<p class="small">Bokningen öppnar snart.</p>'; return; }
+  if (!API) { S = PLAN; now = new Date().toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" }).slice(0, 16).replace(" ", "T"); S = S.filter(s => s.date >= now.slice(0, 10)); teams(); return; }
   try {
     const j = await (await fetch(API)).json(); S = j.sessions; now = j.now;
-    const v = $("#team").value;
-    $("#team").innerHTML = '<option value="">Välj lag</option>' + [...new Set(S.flatMap(s => s.teams))].sort().map(t => "<option>" + esc(t) + "</option>").join("");
-    $("#team").value = v; render();
+    teams();
   } catch (e) { $("#list").innerHTML = '<p class="small">' + NET + "</p>"; }
 }
 function form(on) { $("#f").hidden = !on; $("#list").hidden = on; $("#team").disabled = on; }
